@@ -184,7 +184,7 @@ input[type=date]{font:inherit;font-size:14px;padding:4px 6px;border:1px solid va
 .edrow{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}.edrow .ede{font-weight:600}.edrow .edr{color:var(--muted)}
 .nm{display:inline-flex;align-items:center;gap:4px}.nm input{text-align:center;padding:5px 2px}.nmw{display:inline-flex;align-items:center;gap:6px}.nmw small{color:var(--muted)}
 .stp{width:30px;height:30px;border-radius:8px;border:1px solid var(--line);background:var(--panel);color:var(--ink);font-size:17px;line-height:1;padding:0;cursor:pointer;font-weight:700}.stp:hover{border-color:var(--accent);color:var(--accent)}
-.seg{display:flex;gap:4px;flex-wrap:wrap}.seg button{flex:1 1 auto;padding:7px 8px;border-radius:8px;border:1px solid var(--line);background:var(--panel);color:var(--ink);font-weight:600;font-size:13px;cursor:pointer}.seg button[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:#fff}
+.seg{display:flex;gap:4px;flex-wrap:wrap}.seg button{flex:1 1 auto;padding:7px 8px;border-radius:8px;border:1px solid var(--line);background:var(--panel);color:var(--ink);font-weight:600;font-size:13px;cursor:pointer}.seg button[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:var(--bg)}
 .adl{border:1px solid var(--line);border-radius:10px;max-height:300px;overflow:auto;background:var(--panel);margin-top:2px}.adg{position:sticky;top:0;z-index:1;font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:.07em;padding:6px 10px;background:color-mix(in srgb,var(--c) 16%,var(--panel));color:var(--c);border-top:1px solid var(--line);border-bottom:1px solid var(--line)}.adg:first-child{border-top:0}.adi{display:flex;gap:10px;align-items:baseline;width:100%;text-align:left;padding:7px 10px;border:0;border-bottom:1px solid color-mix(in srgb,var(--line) 55%,transparent);border-radius:0;background:transparent;font:inherit;font-size:13px;font-weight:400;color:var(--ink);cursor:pointer}.adi b{min-width:40px;color:var(--c);font-weight:800}.adi em{font-style:normal;font-size:10px;font-weight:800;text-transform:uppercase;margin-left:6px;padding:1px 6px;border-radius:999px;background:color-mix(in srgb,var(--c) 18%,transparent);color:var(--c)}.adi:hover{background:color-mix(in srgb,var(--c) 8%,var(--panel))}.adi.on{background:color-mix(in srgb,var(--c) 18%,var(--panel));font-weight:700}
 .dslots{position:absolute;inset:0;display:flex;flex-direction:column;gap:3px;z-index:5}.dslot{flex:1;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.05em;border:1.5px dashed var(--line);border-radius:8px;background:color-mix(in srgb,var(--panel) 96%,transparent);color:var(--muted)}.dslot.hot{border-color:var(--accent);color:var(--accent);background:color-mix(in srgb,var(--accent) 18%,var(--panel))}body.dnd .ovd{min-height:150px}
 .ovd h3{font-size:16px;display:flex;justify-content:space-between;align-items:baseline;border-bottom:2px solid var(--line);padding-bottom:3px}
@@ -1266,6 +1266,7 @@ function supportOf(s,i){
   if(s.k!=="bike") return null;
   const key=`${i}:${s.code}`;
   if(key in OV) return OV[key];
+  if(s.forceExt) return false;
   if(s.forceHT) return true;
   const mode=$("htMode").value;
   if(mode==="all") return true;
@@ -1721,7 +1722,7 @@ function build(P){
   {const ad=(P.wo&&P.wo.add)||{};Object.keys(ad).forEach(di=>{const d=week[+di];if(!d)return;(ad[di]||[]).forEach((o,n)=>{
     if(o.k==="renfo"){d.push({k:"renfo",min:Math.max(5,+o.min||20),txt:o.txt||RENFO[0],man:1,mi:n,adi:+di});return}
     const it=CAT[o.code];if(!it||it.s!==o.k)return;
-    d.push({k:o.k,code:o.code,item:it,min:it.fixed||Math.max(10,+o.min||45),q:!!it.q,npool:1,ov:0,adj:null,man:1,mi:n,adi:+di})})})}
+    d.push({k:o.k,code:o.code,item:it,min:it.fixed||Math.max(10,+o.min||45),q:!!it.q,npool:1,ov:0,adj:null,man:1,mi:n,adi:+di,forceHT:o.k==="bike"&&o.ht===true,forceExt:o.k==="bike"&&o.ht===false})})})}
   week.forEach((d,i)=>assignMoments(d,i));
 
   /* 4. contrôles */
@@ -3129,8 +3130,10 @@ function dlgAdd(d,di,en){
    <label class="dl-row">${ALT("Sport","Sport")}<select id="adK">${sports.map(x=>`<option value="${x[0]}">${x[1]}</option>`).join("")}</select></label>
    <label class="dl-row" style="align-items:stretch;flex-direction:column;gap:4px">${ALT("Séance","Session")}<input type="hidden" id="adC"><div class="adl" id="adL"></div></label>
    <label class="dl-row">${ALT("Durée","Duration")}<input type="number" id="adM" min="10" max="360" step="5" inputmode="numeric" value="45" style="width:90px"> <span class="hint" style="margin:0" id="adMh">min</span></label>
+   <div class="dl-row" id="adHtRow" hidden>${ALT("Lieu","Where")}<div class="seg" id="adHt" style="flex:1 1 auto;max-width:300px"><button type="button" data-v="auto" aria-pressed="true">${ALT("Auto","Auto")}</button><button type="button" data-v="in" aria-pressed="false">${ALT("Intérieur","Indoor")}</button><button type="button" data-v="out" aria-pressed="false">${ALT("Extérieur","Outdoor")}</button></div></div>
    <div class="dl-btns"><span style="flex:1"></span><button type="button" class="ghost" data-dclose>${ALT("Annuler","Cancel")}</button><button type="button" id="adOk">${en!=null?ALT("Enregistrer","Save"):ALT("Ajouter","Add")}</button></div>`);
-  const fill=()=>{const k=$("adK").value;
+  let ht="auto";const setHt=v=>{ht=v;$("adHt").querySelectorAll("button").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.v===v)))};
+  const fill=()=>{const k=$("adK").value;$("adHtRow").hidden=k!=="bike";
     if(k==="renfo"){$("adL").style.setProperty("--c","var(--renfo)");$("adL").innerHTML=RENFO.map((t,i)=>`<button type="button" class="adi" data-c="${i}"><span>${t}</span></button>`).join("");pick("0");$("adM").disabled=false;$("adM").value=20;$("adMh").textContent="min";return}
     const gs={};list(k).forEach(c=>{const g=addGroup(c);(gs[g]=gs[g]||[]).push(c)});
     const ord=(ADD_ORDER[k]||[]).filter(g=>gs[g]).concat(Object.keys(gs).filter(g=>!(ADD_ORDER[k]||[]).includes(g)));
@@ -3140,11 +3143,11 @@ function dlgAdd(d,di,en){
     if(it.fixed){$("adM").value=it.fixed;$("adM").disabled=true;$("adMh").textContent=ALT("min (durée fixe)","min (fixed)")}
     else{$("adM").disabled=false;$("adMh").textContent="min";if(+$("adM").value<10||$("adM").dataset.fx==="1")$("adM").value=k==="bike"?60:45}
     $("adM").dataset.fx=it.fixed?"1":"0"};
-  $("adK").addEventListener("change",fill);$("adL").addEventListener("click",e=>{const b=e.target.closest(".adi");if(!b)return;pick(b.dataset.c);sync()});fill();
-  {const E=en!=null?(((WOVR[d]||{}).add||{})[di]||[])[en]:null;if(E){$("adK").value=E.k;fill();if(E.k==="renfo"){pick(String(Math.max(0,RENFO.indexOf(E.txt))));$("adM").value=E.min}else{pick(E.code);$("adM").dataset.fx="0";sync();$("adM").value=E.min}const on=$("adL").querySelector(".adi.on");if(on)try{$("adL").scrollTop=on.offsetTop-60}catch(e){}}}
+  $("adHt").addEventListener("click",e=>{const b=e.target.closest("button");if(b)setHt(b.dataset.v)});$("adK").addEventListener("change",fill);$("adL").addEventListener("click",e=>{const b=e.target.closest(".adi");if(!b)return;pick(b.dataset.c);sync()});fill();
+  {const E=en!=null?(((WOVR[d]||{}).add||{})[di]||[])[en]:null;if(E){$("adK").value=E.k;fill();if(E.ht===true)setHt("in");else if(E.ht===false)setHt("out");if(E.k==="renfo"){pick(String(Math.max(0,RENFO.indexOf(E.txt))));$("adM").value=E.min}else{pick(E.code);$("adM").dataset.fx="0";sync();$("adM").value=E.min}const on=$("adL").querySelector(".adi.on");if(on)try{$("adL").scrollTop=on.offsetTop-60}catch(e){}}}
   $("adOk").onclick=()=>{const k=$("adK").value;let o;
     if(k==="renfo")o={k,min:Math.max(5,Math.min(120,Math.round(+$("adM").value)||20)),txt:RENFO[+$("adC").value]};
-    else{const it=CAT[$("adC").value];if(!it)return;o={k,code:$("adC").value,min:it.fixed||Math.max(10,Math.min(360,Math.round(+$("adM").value)||45))}}
+    else{const it=CAT[$("adC").value];if(!it)return;o={k,code:$("adC").value,min:it.fixed||Math.max(10,Math.min(360,Math.round(+$("adM").value)||45))};if(k==="bike"&&ht!=="auto")o.ht=ht==="in"}
     const wo=WOVR[d]||{},ad={...(wo.add||{})},ls=[...(ad[di]||[])];if(en!=null&&ls[en])ls[en]=o;else ls.push(o);ad[di]=ls;setWo(d,{add:ad});dlgClose();
     const i=(window.__all||[]).findIndex(R=>R.P.date===d);if(i>=0){SEL=i;OSEL=null}LASTAUTO="";render()}}
 function delAdded(d,di,n){const wo=WOVR[d]||{},ad={...(wo.add||{})},l=[...(ad[di]||[])];l.splice(n,1);if(l.length)ad[di]=l;else delete ad[di];setWo(d,{add:Object.keys(ad).length?ad:undefined});LASTAUTO="";render()}
