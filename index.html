@@ -184,7 +184,8 @@ input[type=date]{font:inherit;font-size:14px;padding:4px 6px;border:1px solid va
 .edrow{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}.edrow .ede{font-weight:600}.edrow .edr{color:var(--muted)}
 .nm{display:inline-flex;align-items:center;gap:4px}.nm input{text-align:center;padding:5px 2px}.nmw{display:inline-flex;align-items:center;gap:6px}.nmw small{color:var(--muted)}
 .stp{width:30px;height:30px;border-radius:8px;border:1px solid var(--line);background:var(--panel);color:var(--ink);font-size:17px;line-height:1;padding:0;cursor:pointer;font-weight:700}.stp:hover{border-color:var(--accent);color:var(--accent)}
-.seg{display:flex;gap:4px;flex-wrap:wrap}.seg button{flex:1 1 auto;padding:7px 8px;border-radius:8px;border:1px solid var(--line);background:var(--panel);color:var(--ink);font-weight:600;font-size:13px;cursor:pointer}.seg button[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:var(--bg)}
+.seg{display:flex;gap:4px;flex-wrap:wrap}
+#ov{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}.seg button{flex:1 1 auto;padding:7px 8px;border-radius:8px;border:1px solid var(--line);background:var(--panel);color:var(--ink);font-weight:600;font-size:13px;cursor:pointer}.seg button[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:var(--bg)}
 .adl{border:1px solid var(--line);border-radius:10px;max-height:300px;overflow:auto;background:var(--panel);margin-top:2px}.adg{position:sticky;top:0;z-index:1;font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:.07em;padding:6px 10px;background:color-mix(in srgb,var(--c) 16%,var(--panel));color:var(--c);border-top:1px solid var(--line);border-bottom:1px solid var(--line)}.adg:first-child{border-top:0}.adi{display:flex;gap:10px;align-items:baseline;width:100%;text-align:left;padding:7px 10px;border:0;border-bottom:1px solid color-mix(in srgb,var(--line) 55%,transparent);border-radius:0;background:transparent;font:inherit;font-size:13px;font-weight:400;color:var(--ink);cursor:pointer}.adi b{min-width:40px;color:var(--c);font-weight:800}.adi em{font-style:normal;font-size:10px;font-weight:800;text-transform:uppercase;margin-left:6px;padding:1px 6px;border-radius:999px;background:color-mix(in srgb,var(--c) 18%,transparent);color:var(--c)}.adi:hover{background:color-mix(in srgb,var(--c) 8%,var(--panel))}.adi.on{background:color-mix(in srgb,var(--c) 18%,var(--panel));font-weight:700}
 .dslots{position:absolute;inset:0;display:flex;flex-direction:column;gap:3px;z-index:5}.dslot{flex:1;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.05em;border:1.5px dashed var(--line);border-radius:8px;background:color-mix(in srgb,var(--panel) 96%,transparent);color:var(--muted)}.dslot.hot{border-color:var(--accent);color:var(--accent);background:color-mix(in srgb,var(--accent) 18%,var(--panel))}body.dnd .ovd{min-height:150px}
 .ovd h3{font-size:16px;display:flex;justify-content:space-between;align-items:baseline;border-bottom:2px solid var(--line);padding-bottom:3px}
@@ -3026,6 +3027,7 @@ function ctxOpen(x,y,date,di,sk,wkMode){
   const f=m.querySelector("button");if(f)f.focus();
 }
 function ctxClose(){$("ctxMenu").hidden=true}
+function ctxTouch(t,x,y){const d=weekOfEvent({target:t});if(!d)return;const dd=t.closest("#ov .ovd[data-day]"),ch=t.closest("#ov .ovc[data-sk]");ctxOpen(x,y,d,dd?+dd.dataset.day:null,ch?ch.dataset.sk:null)}
 function weekOfEvent(e){
   const card=e.target.closest(".bw[data-sel]");if(card){const R=window.__all[+card.dataset.sel];return R&&R.P.date}
   if(e.target.closest("#ov,#ovTitle,#planBar,#summary"))return window.__last&&window.__last.P.date;
@@ -3466,7 +3468,7 @@ function applyMoves(R,P){
   R.moved=out.length+mm.length+dels.length;
 }
 (()=>{
-  const ov=$("ov");let st=null,lastDrag=0;
+  const ov=$("ov");let st=null,lastDrag=0,lp=null,lpPos=null;const lpClear=()=>{clearTimeout(lp);lp=null};
   const dayAt=(x,y)=>{const e=document.elementFromPoint(x,y);return e&&e.closest?e.closest(".ovd[data-day]"):null};
   const slotAt=(x,y)=>{const e=document.elementFromPoint(x,y);return e&&e.closest?e.closest(".dslot"):null};
   const clean=()=>{if(st){clearTimeout(st.t);if(st.ghost)st.ghost.remove();if(st.el)st.el.classList.remove("dragging")}
@@ -3474,27 +3476,28 @@ function applyMoves(R,P){
   function start(){if(!st||st.on)return;st.on=true;const r=st.el.getBoundingClientRect();
     const g=st.el.cloneNode(true);g.removeAttribute("data-sk");g.classList.add("ovghost");g.style.width=r.width+"px";document.body.appendChild(g);st.ghost=g;st.dx=st.x-r.left;st.dy=st.y-r.top;
     st.el.classList.add("dragging");ov.querySelectorAll(".ovd[data-day]").forEach(dv=>{const z=document.createElement("div");z.className="dslots";z.innerHTML=MOM.map(m=>`<div class="dslot" data-m="${m}">${MLAB[m]}</div>`).join("");dv.appendChild(z)});document.body.classList.add("dnd");try{navigator.vibrate&&navigator.vibrate(12)}catch(e){}move(st.x,st.y)}
-  function move(x,y){if(!st||!st.on)return;st.ghost.style.left=(x-st.dx)+"px";st.ghost.style.top=(y-st.dy)+"px";
+  function move(x,y){if(!st||!st.on)return;if(Math.hypot(x-st.x,y-st.y)>12)st.moved=true;st.ghost.style.left=(x-st.dx)+"px";st.ghost.style.top=(y-st.dy)+"px";
     const d=dayAt(x,y);ov.querySelectorAll(".ovd.dropt").forEach(e=>{if(e!==d)e.classList.remove("dropt")});if(d)d.classList.add("dropt");
     const z=slotAt(x,y);ov.querySelectorAll(".dslot.hot").forEach(e=>{if(e!==z)e.classList.remove("hot")});if(z)z.classList.add("hot");
     const b=ov.getBoundingClientRect();if(x<b.left+40)ov.scrollLeft-=14;else if(x>b.right-40)ov.scrollLeft+=14}
-  ov.addEventListener("pointerdown",e=>{if(LOCKED||VIEW)return;const el=e.target.closest(".ovc[data-mv]");if(!el||(e.pointerType==="mouse"&&e.button!==0))return;
-    clean();st={el,x:e.clientX,y:e.clientY,on:false,touch:e.pointerType!=="mouse"};
+  ov.addEventListener("pointerdown",e=>{if(LOCKED||VIEW)return;if(e.pointerType!=="mouse"&&!e.target.closest(".ovc[data-mv]")&&e.target.closest(".ovd[data-day]")){const t=e.target,x=e.clientX,y=e.clientY;lpClear();lp=setTimeout(()=>{lp=null;lastDrag=Date.now();ctxTouch(t,x,y)},480);lpPos={x,y};return}const el=e.target.closest(".ovc[data-mv]");if(!el||(e.pointerType==="mouse"&&e.button!==0))return;
+    clean();lpClear();st={el,x:e.clientX,y:e.clientY,on:false,touch:e.pointerType!=="mouse"};
     if(st.touch)st.t=setTimeout(start,300)});
-  document.addEventListener("pointermove",e=>{if(!st)return;
+  document.addEventListener("pointermove",e=>{if(lp&&lpPos&&Math.hypot(e.clientX-lpPos.x,e.clientY-lpPos.y)>9)lpClear();if(!st)return;
     if(!st.on){const m=Math.hypot(e.clientX-st.x,e.clientY-st.y);if(st.touch){if(m>9)clean()}else if(m>6){st.x=e.clientX;st.y=e.clientY;start()}return}
     move(e.clientX,e.clientY)});
   document.addEventListener("touchmove",e=>{if(st&&st.on&&e.cancelable)e.preventDefault()},{passive:false});
-  const end=e=>{if(!st)return;const was=st.on;let d=null,mo=null;if(was&&e.type==="pointerup"){d=dayAt(e.clientX,e.clientY);const z=slotAt(e.clientX,e.clientY);if(z)mo=z.dataset.m}const el=st.el;clean();
+  const end=e=>{if(!st)return;const was=st.on;let d=null,mo=null;if(was&&e.type==="pointerup"){d=dayAt(e.clientX,e.clientY);const z=slotAt(e.clientX,e.clientY);if(z)mo=z.dataset.m}const el=st.el,tap=was&&!st.moved&&st.touch&&e.type==="pointerup",px=e.clientX,py=e.clientY;clean();
+    if(tap){lastDrag=Date.now();ctxTouch(el,px,py);return}
     if(!was)return;lastDrag=Date.now();if(!d)return;const to=+d.dataset.day,[i,k]=(el.dataset.sk||"").split(":").map(Number),s=LASTR&&LASTR.week[i]&&LASTR.week[i][k];
     if(!s)return;const sameD=to===i,useMo=mo&&s.k!=="renfo"&&MOM.includes(mo);if(sameD&&(!useMo||mo===s.m))return;const dt=LASTR.P.date;
     if(!sameD){(MVS[dt]=MVS[dt]||{});if(to===s._d0)delete MVS[dt][s._sig];else MVS[dt][s._sig]=to;if(!Object.keys(MVS[dt]).length)delete MVS[dt]}
     if(useMo){(MOS[dt]=MOS[dt]||{});if(mo===s._m0)delete MOS[dt][s._sig];else MOS[dt][s._sig]=mo;if(!Object.keys(MOS[dt]).length)delete MOS[dt]}
     mvSave();OSEL=null;render();gToast(ALT("Séance déplacée : "+DAYS[to]+(useMo?" · "+MLAB[mo].toLowerCase():""),"Session moved to "+DLC(to)+(useMo?" · "+({matin:"morning",midi:"midday",soir:"evening"})[mo]:"")))};
-  document.addEventListener("pointerup",end);document.addEventListener("pointercancel",end);
+  document.addEventListener("pointerup",e=>{lpClear();end(e)});document.addEventListener("pointercancel",e=>{lpClear();end(e)});
   document.addEventListener("keydown",e=>{if(e.key==="Escape"&&st)clean()});
   ov.addEventListener("dragstart",e=>e.preventDefault());
-  ov.addEventListener("contextmenu",e=>{if(st&&st.on)e.preventDefault()});
+  ov.addEventListener("contextmenu",e=>{if(st&&st.on){e.preventDefault();e.stopPropagation()}});
   ov.addEventListener("click",e=>{if(Date.now()-lastDrag<500){e.stopPropagation();e.preventDefault()}},true);
   $("mvReset").addEventListener("click",()=>{if(LASTR&&(MVS[LASTR.P.date]||MOS[LASTR.P.date]||DEL[LASTR.P.date])){delete MVS[LASTR.P.date];delete MOS[LASTR.P.date];delete DEL[LASTR.P.date];mvSave();OSEL=null;render();gToast(ALT("Planning remis comme calculé (jours, créneaux, séances supprimées).","Plan back as calculated (days, slots, deleted sessions)."))}});
 })();
