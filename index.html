@@ -201,7 +201,7 @@ input[type=date]{font:inherit;font-size:14px;padding:4px 6px;border:1px solid va
 .ana-card.up b{color:var(--bike)}.ana-card.dn b{color:#e5484d}
 .ana-k{font-size:11px;text-transform:uppercase;letter-spacing:.05em;color:var(--muted)}.ana-s{font-size:12px;color:var(--muted)}
 .ana-sec{margin-top:22px}.ana-sec h3{margin:0 0 6px;font-size:16px}.ana-sec h3 small{font-weight:400;color:var(--muted);font-size:12px;margin-left:6px}
-.ana-svg{width:100%;height:auto;display:block;background:var(--panel);border:1px solid var(--line);border-radius:12px}
+.ana-svg{width:100%;height:auto;display:block;touch-action:pan-y;background:var(--panel);border:1px solid var(--line);border-radius:12px}
 .ana-dot{cursor:pointer}
 .ana-msg{color:var(--muted);padding:18px 4px}
 .ana-help{margin-top:6px;font-size:13px;color:var(--muted)}.ana-help summary{cursor:pointer}.ana-help p{margin:6px 0 0;line-height:1.45}
@@ -219,6 +219,12 @@ input[type=date]{font:inherit;font-size:14px;padding:4px 6px;border:1px solid va
 .ana-chips{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 10px}.ana-chip{padding:5px 11px;border-radius:999px;border:1px solid var(--line);background:var(--panel);color:var(--ink);font-size:12px;font-weight:600;cursor:pointer}.ana-chip[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:var(--bg)}
 .ana-ser{margin-bottom:8px}.ana-ser .ana-leg{margin:0 0 3px}.ana-kv{display:grid;grid-template-columns:minmax(120px,max-content) 1fr;gap:3px 14px;font-size:12px;margin-top:8px;max-height:320px;overflow:auto}.ana-kv span{color:var(--muted)}.ana-kv b{font-weight:600;word-break:break-all}
 .ana-bar .ana-csv{align-self:flex-end}
+.ana-pw{position:relative}.ana-fsb{position:absolute;top:6px;right:6px;z-index:1;width:30px;height:30px;border-radius:8px;border:1px solid var(--line);background:var(--panel);color:var(--ink);font-size:16px;line-height:1;cursor:pointer;opacity:.75}.ana-fsb:hover{opacity:1}
+.ana-fs{position:fixed;inset:0;z-index:70;background:var(--bg);padding:12px 16px;display:flex;flex-direction:column;gap:8px;overflow:auto}
+.ana-fs-h{display:flex;align-items:center;gap:10px}.ana-fs-h b{font-size:17px}.ana-fs-r{flex:1;color:var(--muted);font-size:13px}
+.ana-fs-c{display:flex;flex-direction:column;gap:6px;cursor:crosshair}.ana-fs-c .ana-svg{user-select:none}
+.ana-fs-s{display:grid;grid-template-columns:1fr 1fr;gap:16px}.ana-fs-s label{display:flex;flex-direction:column;font-size:12px;color:var(--muted);gap:4px}.ana-fs-s input{width:100%;accent-color:var(--accent)}
+body.ana-fs-on{overflow:hidden}
 body.ana-on{overflow:hidden}
 @media(max-width:560px){.ana-bar .seg{width:100%}.ana-bar label{flex:1 1 40%}.ana-bar input,.ana-bar select{width:100%}.ana-card b{font-size:26px}}
 
@@ -3336,14 +3342,58 @@ function anaBands(X,T,Bm,x0,x1){let s="";(window.__all||[]).forEach(R=>{const a=
   if(R.type==="allegee")s+=`<rect x="${X(Math.max(a,x0)).toFixed(1)}" y="${T}" width="${Math.max(0,X(Math.min(b,x1))-X(Math.max(a,x0))).toFixed(1)}" height="${Bm-T}" fill="var(--muted)" opacity=".13"><title>${ALT("Semaine allégée","Recovery week")}</title></rect>`;
   if(R.P.test)s+=`<line x1="${X(a+3.5*864e5).toFixed(1)}" x2="${X(a+3.5*864e5).toFixed(1)}" y1="${T}" y2="${Bm}" stroke="var(--accent)" stroke-dasharray="2 3" opacity=".7"/><text x="${X(a+3.5*864e5).toFixed(1)}" y="${T+9}" text-anchor="middle" font-size="9" font-weight="700" fill="var(--accent)">T</text>`});
   (typeof RACES!=="undefined"?RACES:[]).forEach(r=>{const m=parseISO(r.d).getTime();if(m<x0||m>x1||r.t==="C")return;s+=`<line x1="${X(m).toFixed(1)}" x2="${X(m).toFixed(1)}" y1="${T}" y2="${Bm}" stroke="var(--warn,#e5484d)" stroke-width="1.5" opacity=".8"/><text x="${X(m).toFixed(1)}" y="${T+9}" text-anchor="middle" font-size="9" font-weight="700" fill="var(--warn,#e5484d)">${esc(r.t)}<title>${esc(r.n||"")} · ${frDate(r.d)}</title></text>`});return s}
+const ANA_HOV={},ANA_SPEC={};let anaHid=0,anaPid=0;
 function anaPlot(o){
-  const W=Math.max(340,Math.min(640,(window.innerWidth||640)-36)),H=o.H||210,L=46,R=12,T=10,B=24,X=v=>L+(v-o.xs[0])/((o.xs[1]-o.xs[0])||1)*(W-L-R),Y=v=>{const f=(v-o.ys[0])/((o.ys[1]-o.ys[0])||1);return T+(o.inv?f:1-f)*(H-T-B)};
-  const g=(o.yt||[]).map(([v,l])=>`<line x1="${L}" x2="${W-R}" y1="${Y(v).toFixed(1)}" y2="${Y(v).toFixed(1)}" stroke="var(--line)" stroke-width="1"/><text x="${L-6}" y="${(Y(v)+3.5).toFixed(1)}" text-anchor="end" font-size="10" fill="var(--muted)">${l}</text>`).join("")+
-   (o.xt||[]).map(([v,l])=>`<text x="${X(v).toFixed(1)}" y="${H-7}" text-anchor="middle" font-size="10" fill="var(--muted)">${l}</text>`).join("");
-  return `<svg class="ana-svg" viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(o.al||"")}">${g}${o.band?anaBands(X,T,H-B,o.xs[0],o.xs[1]):""}${o.draw(X,Y)}</svg>`}
-function anaTicks(lo,hi,n,fmt){const span=hi-lo||1,raw=span/n,p=Math.pow(10,Math.floor(Math.log10(raw))),st=[1,2,2.5,5,10].map(m=>m*p).find(s=>s>=raw)||p*10,a=Math.floor(lo/st)*st,out=[];for(let v=a;v<=hi+st*.01;v+=st)if(v>=lo-st*.01)out.push([v,fmt?fmt(v):String(Math.round(v*100)/100)]);return out}
+  const pid=o._pid||("p"+(++anaPid));if(!o._pid)ANA_SPEC[pid]=o;
+  const W=o._W||Math.max(340,Math.min(680,(window.innerWidth||680)-36)),H=o._H||Math.round((o.H||210)*1.18),L=54,R=26,T=o.yl?22:12,B=30,Rr=W-R,Bm=H-B;
+  const X=v=>L+(v-o.xs[0])/((o.xs[1]-o.xs[0])||1)*(Rr-L),Y=v=>{const f=(v-o.ys[0])/((o.ys[1]-o.ys[0])||1);return T+(o.inv?f:1-f)*(Bm-T)};
+  const thin=(a,px,P)=>{if(a.length<2)return a;const gap=Math.abs(P(a[1][0])-P(a[0][0]))||1,k=Math.max(1,Math.ceil(px/gap));return a.filter((_,i)=>i%k===0)};
+  const yt=thin((o.yt||[]).filter(([v])=>Y(v)>=T-1&&Y(v)<=Bm+1),20,Y),xt=thin((o.xt||[]).filter(([v])=>X(v)>=L-1&&X(v)<=Rr+1),Math.max(46,((o.xt&&o.xt[0]&&String(o.xt[0][1]).length)||4)*7+10),X);
+  let g="";
+  for(let i=0;i+1<yt.length;i++){const m=(Y(yt[i][0])+Y(yt[i+1][0]))/2;g+=`<line x1="${L}" x2="${Rr}" y1="${m.toFixed(1)}" y2="${m.toFixed(1)}" stroke="var(--line)" stroke-width="1" stroke-dasharray="2 4" opacity=".7"/>`}
+  g+=yt.map(([v,l])=>`<line x1="${L}" x2="${Rr}" y1="${Y(v).toFixed(1)}" y2="${Y(v).toFixed(1)}" stroke="var(--line)" stroke-width="1"/><text x="${L-7}" y="${(Y(v)+4).toFixed(1)}" text-anchor="end" font-size="11" fill="var(--muted)">${l}</text>`).join("");
+  g+=xt.map(([v,l])=>`<line x1="${X(v).toFixed(1)}" x2="${X(v).toFixed(1)}" y1="${T}" y2="${Bm}" stroke="var(--line)" stroke-width="1" opacity=".55"/><line x1="${X(v).toFixed(1)}" x2="${X(v).toFixed(1)}" y1="${Bm}" y2="${Bm+4}" stroke="var(--muted)"/><text x="${X(v).toFixed(1)}" y="${H-9}" text-anchor="middle" font-size="11" fill="var(--muted)">${l}</text>`).join("");
+  g+=`<line x1="${L}" x2="${Rr}" y1="${Bm}" y2="${Bm}" stroke="var(--muted)" opacity=".6"/><line x1="${L}" x2="${L}" y1="${T}" y2="${Bm}" stroke="var(--muted)" opacity=".6"/>`;
+  if(o.yl)g+=`<text x="6" y="13" text-anchor="start" font-size="10" font-weight="700" fill="var(--muted)">${esc(o.yl)}</text>`;
+  if(o.xl)g+=`<text x="${Rr}" y="${H-9}" text-anchor="end" font-size="10" font-weight="700" fill="var(--muted)" dy="-14">${esc(o.xl)}</text>`;
+  let hv="";if(o.hov&&o.hov.length){const id="h"+(++anaHid);ANA_HOV[id]={xs:o.xs,L,Rr,T,Bm,W,pts:o.hov.map(([v,l,y])=>[v,l,y!=null?Y(y):null])};hv=` data-hov="${id}"${o.hg?` data-hg="${o.hg}"`:""}`}
+  const cp="c"+pid+(o._pid?"f":"");const svg=`<svg class="ana-svg" viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(o.al||"")}"${hv} data-pid="${pid}"><clipPath id="${cp}"><rect x="${L-8}" y="${T-8}" width="${Rr-L+16}" height="${Bm-T+16}"/></clipPath>${g}<g clip-path="url(#${cp})">${o.band?anaBands(X,T,Bm,o.xs[0],o.xs[1]):""}${o.draw(X,Y)}</g><g class="ana-cross"></g></svg>`;
+  return o._pid?svg:`<div class="ana-pw"><button type="button" class="ana-fsb" data-fs="${pid}" title="${ALT("Plein écran","Full screen")}" aria-label="${ALT("Plein écran","Full screen")}">⤢</button>${svg}</div>`}
+let ANA_FS=null;
+function anaXtFor(o,a,b){if(o.xs[0]>1e11)return anaXTicks(a,b);const l=String((o.xt&&o.xt[0]&&o.xt[0][1])||"");return anaTicks(a,b,7,/ min$/.test(l)?(v=>Math.round(v)+" min"):/:/.test(l)?anaPace:(v=>String(Math.round(v*10)/10)))}
+function anaFsOpen(pid){const o=ANA_SPEC[pid];if(!o)return;const grp=o.hg?[...document.querySelectorAll(`#anaBody .ana-svg[data-hg="${o.hg}"]`)].map(e=>e.dataset.pid).filter(p=>ANA_SPEC[p]):[pid];
+  ANA_FS={ids:grp,a:0,b:1000};let d=$("anaFs");if(!d){d=document.createElement("div");d.id="anaFs";d.className="ana-fs";document.body.appendChild(d)}
+  d.innerHTML=`<div class="ana-fs-h"><b>${esc(o.yl||o.al||"")}</b><span class="ana-fs-r" id="anaFsR"></span><button type="button" class="ghost" id="anaFsAll">${ALT("Tout afficher","Show all")}</button><button type="button" class="ghost" id="anaFsX" aria-label="${ALT("Fermer","Close")}">✕</button></div><div class="ana-fs-c" id="anaFsC"></div>
+   <div class="ana-fs-s"><label>${ALT("Début","Start")}<input type="range" id="anaFsA" min="0" max="1000" value="0"></label><label>${ALT("Fin","End")}<input type="range" id="anaFsB" min="0" max="1000" value="1000"></label></div><p class="ana-s2">${ALT("Déplace les curseurs pour zoomer sur une période, ou fais glisser la souris sur le graphique pour sélectionner une zone. Survole pour lire les valeurs exactes.","Move the sliders to zoom on a period, or drag across the chart with the mouse to select a range. Hover to read exact values.")}</p>`;
+  d.hidden=false;document.body.classList.add("ana-fs-on");anaFsDraw()}
+function anaFsDraw(){if(!ANA_FS)return;const c=$("anaFsC");if(!c)return;const n=ANA_FS.ids.length,Wf=Math.max(340,Math.min(1800,window.innerWidth-32)),Hf=Math.max(220,Math.floor((window.innerHeight-210)/n)-6);
+  let lab="";c.innerHTML=ANA_FS.ids.map(pid=>{const o=ANA_SPEC[pid],[x0,x1]=o.xs,a=x0+(x1-x0)*ANA_FS.a/1000,b=x0+(x1-x0)*Math.max(ANA_FS.a+5,ANA_FS.b)/1000,xt=anaXtFor(o,a,b);
+    lab=xt.length?(o.xs[0]>1e11?frDate(new Date(a).toISOString().slice(0,10))+" → "+frDate(new Date(b).toISOString().slice(0,10)):anaXtFor(o,a,a)[0]?"":""):"";
+    if(o.xs[0]<=1e11){const l=String((o.xt&&o.xt[0]&&o.xt[0][1])||"");lab=/ min$/.test(l)?anaTime(a*60)+" → "+anaTime(b*60):""}
+    return anaPlot({...o,_pid:pid,_W:Wf,_H:Hf,xs:[a,b],xt})}).join("");
+  $("anaFsR").textContent=lab}
+function anaFsClose(){const d=$("anaFs");if(d){d.hidden=true;d.innerHTML=""}ANA_FS=null;document.body.classList.remove("ana-fs-on")}
+document.addEventListener("click",e=>{const b=e.target.closest(".ana-fsb");if(b){e.stopPropagation();anaFsOpen(b.dataset.fs);return}
+  if(e.target.closest("#anaFsX")){anaFsClose();return}if(e.target.closest("#anaFsAll")&&ANA_FS){ANA_FS.a=0;ANA_FS.b=1000;$("anaFsA").value=0;$("anaFsB").value=1000;anaFsDraw()}},true);
+document.addEventListener("input",e=>{if(!ANA_FS)return;if(e.target.id==="anaFsA"){ANA_FS.a=Math.min(+e.target.value,ANA_FS.b-5);e.target.value=ANA_FS.a;anaFsDraw()}else if(e.target.id==="anaFsB"){ANA_FS.b=Math.max(+e.target.value,ANA_FS.a+5);e.target.value=ANA_FS.b;anaFsDraw()}});
+{let br=null;const vAt=(svg,cx)=>{const D=ANA_HOV[svg.dataset.hov];const r=svg.getBoundingClientRect(),W=svg.viewBox.baseVal.width,L=54,Rr=W-26;return Math.max(0,Math.min(1,((cx-r.left)/r.width*W-L)/(Rr-L)))};
+  document.addEventListener("pointerdown",e=>{if(!ANA_FS||e.pointerType!=="mouse")return;const svg=e.target.closest("#anaFsC .ana-svg");if(!svg)return;br={svg,f0:vAt(svg,e.clientX),x:e.clientX}});
+  document.addEventListener("pointerup",e=>{if(!br)return;const f1=vAt(br.svg,e.clientX),dx=Math.abs(e.clientX-br.x),f0=br.f0;br=null;if(dx<12||!ANA_FS)return;const a=ANA_FS.a,span=Math.max(ANA_FS.b,a+5)-a,lo=Math.round(a+span*Math.min(f0,f1)),hi=Math.round(a+span*Math.max(f0,f1));ANA_FS.a=lo;ANA_FS.b=Math.max(hi,lo+5);$("anaFsA").value=ANA_FS.a;$("anaFsB").value=ANA_FS.b;anaFsDraw()})}
+window.addEventListener("resize",()=>{if(ANA_FS)anaFsDraw()});
+document.addEventListener("keydown",e=>{if(e.key==="Escape"&&ANA_FS){e.stopImmediatePropagation();anaFsClose()}},true);
+function anaCross(svg,v){const D=ANA_HOV[svg.dataset.hov],g=svg.querySelector(".ana-cross");if(!D||!g)return;if(v==null){g.innerHTML="";return}
+  let b=null,bd=Infinity;D.pts.forEach(p=>{const d=Math.abs(p[0]-v);if(d<bd){bd=d;b=p}});if(!b){g.innerHTML="";return}
+  const x=D.L+(b[0]-D.xs[0])/((D.xs[1]-D.xs[0])||1)*(D.Rr-D.L),lines=String(b[1]).split("\n"),w=Math.max(...lines.map(s=>s.length))*6.3+16,h=lines.length*15+8,bx=x+w+10>D.W?x-w-8:x+8,by=D.T+2;
+  g.innerHTML=`<line x1="${x.toFixed(1)}" x2="${x.toFixed(1)}" y1="${D.T}" y2="${D.Bm}" stroke="var(--ink)" stroke-width="1" opacity=".55"/>`+(b[2]!=null?`<circle cx="${x.toFixed(1)}" cy="${b[2].toFixed(1)}" r="4.5" fill="var(--bg)" stroke="var(--ink)" stroke-width="2"/>`:"")+
+   `<rect x="${bx.toFixed(1)}" y="${by}" width="${w.toFixed(1)}" height="${h}" rx="6" fill="var(--panel)" stroke="var(--line)"/>`+lines.map((s,i)=>`<text x="${(bx+8).toFixed(1)}" y="${by+17+i*15}" font-size="11" ${i?'fill="var(--muted)"':'font-weight="700" fill="var(--ink)"'}>${esc(s)}</text>`).join("")}
+function anaHovAt(e){if(e.target.closest&&e.target.closest(".ana-fsb"))return;const svg=e.target.closest&&e.target.closest(".ana-svg[data-hov]");document.querySelectorAll(".ana-svg[data-hov]").forEach(s=>{if(!svg||(s!==svg&&(!svg.dataset.hg||s.dataset.hg!==svg.dataset.hg)))anaCross(s,null)});if(!svg)return;
+  const D=ANA_HOV[svg.dataset.hov];if(!D)return;const r=svg.getBoundingClientRect(),vx=(e.clientX-r.left)/r.width*D.W;if(vx<D.L-10||vx>D.Rr+10){anaCross(svg,null);return}
+  const v=D.xs[0]+(vx-D.L)/(D.Rr-D.L)*(D.xs[1]-D.xs[0]);(svg.dataset.hg?document.querySelectorAll(`.ana-svg[data-hg="${svg.dataset.hg}"]`):[svg]).forEach(s=>anaCross(s,v))}
+document.addEventListener("pointermove",e=>{if((!$("ana")||$("ana").hidden)&&!ANA_FS)return;anaHovAt(e)});
+document.addEventListener("pointerdown",e=>{if(e.pointerType!=="mouse"&&(ANA_FS||($("ana")&&!$("ana").hidden)))anaHovAt(e)});
+function anaTicks(lo,hi,n,fmt){n=Math.round(n*1.8);const span=hi-lo||1,raw=span/n,p=Math.pow(10,Math.floor(Math.log10(raw))),st=[1,2,5,10].map(m=>m*p).find(s=>s>=raw)||p*10,a=Math.floor(lo/st)*st,out=[];for(let v=a;v<=hi+st*.01;v+=st)if(v>=lo-st*.01)out.push([v,fmt?fmt(v):String(Math.round(v*100)/100)]);return out}
 function anaPad(lo,hi,f){const s=(hi-lo)||Math.abs(hi)*.1||1;return [lo-s*f,hi+s*f]}
-function anaXTicks(x0,x1){const out=[];let d=mondayOf(new Date(x0).toISOString().slice(0,10));const stepW=Math.max(1,Math.round((x1-x0)/864e5/7/6));for(;parseISO(d).getTime()<=x1;d=addDays(d,7*stepW)){if(parseISO(d).getTime()>=x0)out.push([parseISO(d).getTime(),frDate(d)])}return out}
+function anaXTicks(x0,x1){const out=[];let d=mondayOf(new Date(x0).toISOString().slice(0,10));const stepW=Math.max(1,Math.round((x1-x0)/864e5/7/12));for(;parseISO(d).getTime()<=x1;d=addDays(d,7*stepW)){if(parseISO(d).getTime()>=x0)out.push([parseISO(d).getTime(),frDate(d)])}return out}
 function anaWeeks(list,fn){const m={};list.forEach(x=>{const w=mondayOf(x.d);(m[w]=m[w]||[]).push(x)});return Object.keys(m).sort().map(w=>{const arr=m[w],tw=arr.reduce((s,x)=>s+x.t,0),v=fn(arr,tw);return v==null?null:{w,ms:parseISO(w).getTime()+3*864e5,v,n:arr.length}}).filter(Boolean)}
 /* pente valeur/FC : régression à effets fixes par semaine (retire la progression du signal) */
 function anaSlope(list,M,k){let sxy=0,sxx=0,n=0;const g={};list.forEach(x=>{const w=mondayOf(x.d);(g[w]=g[w]||[]).push(x)});
@@ -3379,10 +3429,10 @@ function anaCurveTable(k){
 function anaWellChart(){const W=ANA.well;if(!W||W.length<10)return "";
   const mk=(key,lab,col,inv)=>{const pts=W.filter(x=>typeof x[key]==="number"&&x[key]>0).map(x=>({ms:parseISO(String(x.id).slice(0,10)).getTime(),v:x[key]}));if(pts.length<10)return "";
     const sm=pts.map((p,i)=>{const a=pts.slice(Math.max(0,i-6),i+1);return {ms:p.ms,v:anaMean(a.map(q=>q.v))}}),x0=pts[0].ms,x1=pts[pts.length-1].ms,[a,b]=anaPad(Math.min(...pts.map(p=>p.v)),Math.max(...pts.map(p=>p.v)),.1);
-    return `<div class="ana-half"><h4>${lab}</h4>${anaPlot({xs:[x0,x1],ys:[a,b],H:150,xt:anaXTicks(x0,x1),yt:anaTicks(a,b,3,v=>Math.round(v)+""),band:1,al:lab,draw:(X,Y)=>pts.map(p=>`<circle cx="${X(p.ms).toFixed(1)}" cy="${Y(p.v).toFixed(1)}" r="1.8" fill="${col}" opacity=".3"/>`).join("")+`<polyline fill="none" stroke="${col}" stroke-width="2" points="${sm.map(p=>X(p.ms).toFixed(1)+","+Y(p.v).toFixed(1)).join(" ")}"/>`})}</div>`};
+    return `<div class="ana-half"><h4>${lab}</h4>${anaPlot({xs:[x0,x1],ys:[a,b],H:150,xt:anaXTicks(x0,x1),yt:anaTicks(a,b,3,v=>Math.round(v)+""),band:1,yl:lab,hov:sm.map(p=>[p.ms,frDate(new Date(p.ms).toISOString().slice(0,10))+"\n"+lab+" : "+Math.round(p.v)+" ("+ALT("moy. 7 j","7-d avg")+")",p.v]),al:lab,draw:(X,Y)=>pts.map(p=>`<circle cx="${X(p.ms).toFixed(1)}" cy="${Y(p.v).toFixed(1)}" r="1.8" fill="${col}" opacity=".3"/>`).join("")+`<polyline fill="none" stroke="${col}" stroke-width="2" points="${sm.map(p=>X(p.ms).toFixed(1)+","+Y(p.v).toFixed(1)).join(" ")}"/>`})}</div>`};
   const a=mk("restingHR",ALT("FC de repos","Resting HR"),"#e5484d"),b=mk("hrv",ALT("VFC (HRV)","HRV"),"var(--swim)");return a||b?`<div class="ana-2c">${a}${b}</div>`:""}
 const run_=()=>ANA.sp==="run";
-function anaRender(){
+function anaRender(){for(const kk in ANA_SPEC)delete ANA_SPEC[kk];for(const kk in ANA_HOV)delete ANA_HOV[kk];
   const A=ANA,k=A.sp,body=$("anaBody"),gapOn=k==="run"&&anaGet("gap")!=="0",M=anaMetric(k,gapOn),col=`var(--${k})`;
   const prep=window.__all&&window.__all[0]?window.__all[0].P.date:null;
   const from=A.per==="prep"&&prep?prep:A.per==="all"?addDays(todayISO(),-370):addDays(todayISO(),-7*(+A.per||16));
@@ -3415,7 +3465,7 @@ function anaRender(){
   const ys=endu.map(norm),ay=[...ys,...wk.map(w=>w.v)];
   let c1="";
   if(endu.length>=2){const [a,b]=anaPad(Math.min(...ay),Math.max(...ay),.12);
-    c1=anaPlot({xs:[x0,x1],ys:[a,b],inv:M.inv,xt:anaXTicks(x0,x1),yt:anaTicks(a,b,4,M.fmt),band:1,al:ALT("Évolution à FC constante","Trend at constant HR"),draw:(X,Y)=>
+    c1=anaPlot({xs:[x0,x1],ys:[a,b],inv:M.inv,xt:anaXTicks(x0,x1),yt:anaTicks(a,b,4,M.fmt),band:1,yl:M.lab+(k==="run"?" (min/km)":" (W)"),hov:wk.map(w=>[w.ms,ALT("Semaine du ","Week of ")+frDate(w.w)+"\n"+M.fmt(w.v)+M.unit+" @"+ref+" bpm · "+w.n+" "+ALT("sorties","outings"),w.v]),al:ALT("Évolution à FC constante","Trend at constant HR"),draw:(X,Y)=>
       endu.map(x=>`<circle class="ana-dot" data-id="${x.id}" cx="${X(x.ms).toFixed(1)}" cy="${Y(norm(x)).toFixed(1)}" r="${A.sel==x.id?6:3.6}" fill="${col}" opacity="${A.sel==x.id?1:.35}"><title>${frDate(x.d)} · ${M.fmt(norm(x))}${M.unit} @${ref}</title></circle>`).join("")+
       (wk.length>1?`<polyline fill="none" stroke="${col}" stroke-width="2.4" stroke-linejoin="round" points="${wk.map(w=>X(w.ms).toFixed(1)+","+Y(w.v).toFixed(1)).join(" ")}"/>`+wk.map(w=>`<circle cx="${X(w.ms).toFixed(1)}" cy="${Y(w.v).toFixed(1)}" r="3.2" fill="var(--bg)" stroke="${col}" stroke-width="2"><title>${ALT("Semaine du","Week of")} ${frDate(w.w)} · ${M.fmt(w.v)}${M.unit}</title></circle>`).join(""):"")})}
   else c1=`<p class="ana-msg">${ALT("Il faut au moins 2 sorties d'endurance (FC ≤ "+thr+" bpm) : ajuste le plafond d'endurance ci-dessus.","At least 2 endurance outings (HR ≤ "+thr+" bpm) are needed: adjust the endurance ceiling above.")}</p>`;
@@ -3424,15 +3474,15 @@ function anaRender(){
   const sc=withHr.filter(x=>x.hr>=90),n0=sc.length?Math.min(...sc.map(x=>x.ms)):0,n1=sc.length?Math.max(...sc.map(x=>x.ms)):1;
   let c2="";
   if(sc.length>=2){const hx=sc.map(x=>x.hr),vy=sc.map(x=>M.val(x)),[xa,xb]=anaPad(Math.min(...hx),Math.max(...hx),.06),[ya,yb]=anaPad(Math.min(...vy),Math.max(...vy),.1);
-    c2=anaPlot({xs:[xa,xb],ys:[ya,yb],inv:M.inv,xt:anaTicks(xa,xb,6,v=>Math.round(v)+""),yt:anaTicks(ya,yb,4,M.fmt),al:ALT("FC contre "+M.lab,"HR vs "+M.lab),draw:(X,Y)=>
+    c2=anaPlot({xs:[xa,xb],ys:[ya,yb],inv:M.inv,xt:anaTicks(xa,xb,6,v=>Math.round(v)+""),yt:anaTicks(ya,yb,4,M.fmt),al:ALT("FC contre "+M.lab,"HR vs "+M.lab),yl:M.lab,xl:ALT("FC moyenne (bpm)","Avg HR (bpm)"),draw:(X,Y)=>
       sc.map(x=>{const f=(x.ms-n0)/((n1-n0)||1);return `<circle class="ana-dot" data-id="${x.id}" cx="${X(x.hr).toFixed(1)}" cy="${Y(M.val(x)).toFixed(1)}" r="${A.sel==x.id?6:4}" fill="${x.hr<=thr?col:"none"}" stroke="${col}" stroke-width="1.6" opacity="${A.sel==x.id?1:(.25+.7*f).toFixed(2)}"><title>${frDate(x.d)} · ${Math.round(x.hr)} bpm · ${M.fmt(M.val(x))}${M.unit}</title></circle>`}).join("")+
       `<line x1="${X(ref).toFixed(1)}" x2="${X(ref).toFixed(1)}" y1="${Y(ya).toFixed(1)}" y2="${Y(yb).toFixed(1)}" stroke="var(--muted)" stroke-dasharray="3 4"/>`})}
   const vols=anaWeeks(all,(arr)=>arr.reduce((s,x)=>s+x.t,0)/3600);
   let c3="";if(vols.length){const mx=Math.max(...vols.map(w=>w.v))*1.1;
-    c3=anaPlot({xs:[x0,x1],ys:[0,mx],xt:anaXTicks(x0,x1),yt:anaTicks(0,mx,3,v=>Math.round(v*10)/10+"h"),band:1,al:ALT("Volume hebdomadaire","Weekly volume"),H:150,draw:(X,Y)=>{const bw=Math.max(4,Math.min(26,(X(x0+7*864e5)-X(x0))*.7));return vols.map(w=>`<rect x="${(X(w.ms)-bw/2).toFixed(1)}" y="${Y(w.v).toFixed(1)}" width="${bw.toFixed(1)}" height="${(Y(0)-Y(w.v)).toFixed(1)}" rx="2" fill="${col}" opacity=".8"><title>${ALT("Semaine du","Week of")} ${frDate(w.w)} · ${Math.round(w.v*10)/10} h</title></rect>`).join("")}})}
+    c3=anaPlot({xs:[x0,x1],ys:[0,mx],xt:anaXTicks(x0,x1),yt:anaTicks(0,mx,3,v=>Math.round(v*10)/10+"h"),band:1,yl:ALT("Heures","Hours"),hov:vols.map(w=>[w.ms,ALT("Semaine du ","Week of ")+frDate(w.w)+"\n"+hm(w.v*60)+" · "+w.n+" "+ALT("sorties","outings"),w.v]),al:ALT("Volume hebdomadaire","Weekly volume"),H:150,draw:(X,Y)=>{const bw=Math.max(4,Math.min(26,(X(x0+7*864e5)-X(x0))*.7));return vols.map(w=>`<rect x="${(X(w.ms)-bw/2).toFixed(1)}" y="${Y(w.v).toFixed(1)}" width="${bw.toFixed(1)}" height="${(Y(0)-Y(w.v)).toFixed(1)}" rx="2" fill="${col}" opacity=".8"><title>${ALT("Semaine du","Week of")} ${frDate(w.w)} · ${Math.round(w.v*10)/10} h</title></rect>`).join("")}})}
   let c4="";const dd=all.filter(x=>x.dec!=null&&x.t>=40*60);
   if(dd.length>=2){const dv=dd.map(x=>x.dec),[a,b]=anaPad(Math.min(-1,...dv),Math.max(8,...dv),.1);
-    c4=anaPlot({xs:[x0,x1],ys:[a,b],inv:true,xt:anaXTicks(x0,x1),yt:anaTicks(a,b,4,v=>Math.round(v)+"%"),H:170,band:1,al:ALT("Découplage","Drift"),draw:(X,Y)=>
+    c4=anaPlot({xs:[x0,x1],ys:[a,b],inv:true,xt:anaXTicks(x0,x1),yt:anaTicks(a,b,4,v=>Math.round(v)+"%"),H:170,band:1,yl:ALT("Découplage (%)","Drift (%)"),hov:decs.map(w=>[w.ms,ALT("Semaine du ","Week of ")+frDate(w.w)+"\n"+(Math.round(w.v*10)/10)+" %",w.v]),al:ALT("Découplage","Drift"),draw:(X,Y)=>
       `<line x1="${X(x0).toFixed(1)}" x2="${X(x1).toFixed(1)}" y1="${Y(5).toFixed(1)}" y2="${Y(5).toFixed(1)}" stroke="var(--bike)" stroke-dasharray="4 4"/><text x="${(X(x1)-4).toFixed(1)}" y="${(Y(5)-4).toFixed(1)}" text-anchor="end" font-size="10" fill="var(--bike)">5 %</text>`+
       dd.map(x=>`<circle class="ana-dot" data-id="${x.id}" cx="${X(x.ms).toFixed(1)}" cy="${Y(x.dec).toFixed(1)}" r="3.6" fill="${col}" opacity=".6"><title>${frDate(x.d)} · ${Math.round(x.dec*10)/10} %</title></circle>`).join("")+
       (decs.length>1?`<polyline fill="none" stroke="${col}" stroke-width="2.2" points="${decs.map(w=>X(w.ms).toFixed(1)+","+Y(w.v).toFixed(1)).join(" ")}"/>`:"")})}
@@ -3443,7 +3493,7 @@ function anaRender(){
     if(pts.length>=2){const [xa,xb]=fx.date?[x0,x1]:anaPad(Math.min(...pts.map(p=>p.a)),Math.max(...pts.map(p=>p.a)),.06),[ya,yb]=anaPad(Math.min(...pts.map(p=>p.b)),Math.max(...pts.map(p=>p.b)),.1);
       let tl="",info="";if(A.trend==="1"&&pts.length>=4){const mx=anaMean(pts.map(p=>p.a)),my=anaMean(pts.map(p=>p.b)),sxx=pts.reduce((s,p)=>s+(p.a-mx)**2,0),sxy=pts.reduce((s,p)=>s+(p.a-mx)*(p.b-my),0),syy=pts.reduce((s,p)=>s+(p.b-my)**2,0);
         if(sxx>0){const m=sxy/sxx,b0=my-m*mx,r=syy>0?sxy/Math.sqrt(sxx*syy):0;info=`<p class="ana-s2">${ALT("Tendance","Trend")} : r = ${Math.round(r*100)/100} · ${pts.length} ${ALT("sorties","outings")}</p>`;tl=`<line x1="X1" x2="X2" y1="Y1" y2="Y2" stroke="var(--accent)" stroke-width="2" stroke-dasharray="5 4" opacity=".8"/>`.replace("X1","@a").replace("X2","@b").replace("Y1","@c").replace("Y2","@d");tl={m,b0}}}
-      c5=anaPlot({xs:[xa,xb],ys:[ya,yb],inv:!!fy.inv,xt:fx.date?anaXTicks(xa,xb):anaTicks(xa,xb,6,fx.fmt),yt:anaTicks(ya,yb,4,fy.fmt),band:fx.date?1:0,al:fx.lab+" / "+fy.lab,draw:(X,Y)=>
+      c5=anaPlot({xs:[xa,xb],ys:[ya,yb],inv:!!fy.inv,xt:fx.date?anaXTicks(xa,xb):anaTicks(xa,xb,6,fx.fmt),yt:anaTicks(ya,yb,4,fy.fmt),band:fx.date?1:0,yl:fy.lab,xl:fx.date?"":fx.lab,hov:fx.date?pts.map(p=>[p.a,(agg?(A.ag.startsWith("m")?new Date(p.a).toLocaleDateString(LOC(),{month:"long",year:"numeric"}):ALT("Semaine du ","Week of ")+frDate(mondayOf(new Date(p.a).toISOString().slice(0,10)))):frDate(p.x.d)+" · "+(p.x.name||""))+"\n"+fy.lab+" : "+fy.fmt(p.b)+(agg?" · "+p.n+" "+ALT("sorties","outings"):""),p.b]):null,al:fx.lab+" / "+fy.lab,draw:(X,Y)=>
         (agg?`<polyline fill="none" stroke="${col}" stroke-width="2.4" stroke-linejoin="round" points="${pts.map(p=>X(p.a).toFixed(1)+","+Y(p.b).toFixed(1)).join(" ")}"/>`:"")+pts.map(p=>`<circle ${agg?"":`class="ana-dot" data-id="${p.x.id}" `}cx="${X(p.a).toFixed(1)}" cy="${Y(p.b).toFixed(1)}" r="${!agg&&A.sel==p.x.id?6:agg?3.6:4}" fill="${col}" opacity="${agg?1:(A.sel==p.x.id?1:.55)}"><title>${agg?p.n+" "+ALT("sorties","outings")+" · ":""}${frDate(p.x.d)} · ${fx.lab} ${fx.fmt(p.a)} · ${fy.lab} ${fy.fmt(p.b)}</title></circle>`).join("")+
         (tl&&tl.m!=null?`<line x1="${X(xa).toFixed(1)}" x2="${X(xb).toFixed(1)}" y1="${Y(tl.b0+tl.m*xa).toFixed(1)}" y2="${Y(tl.b0+tl.m*xb).toFixed(1)}" stroke="var(--accent)" stroke-width="2" stroke-dasharray="5 4" opacity=".8"/>`:"")})+info}
     else c5=`<p class="ana-msg">${ALT("Pas assez de points pour ce croisement.","Not enough points for this combination.")}</p>`}
@@ -3457,7 +3507,7 @@ function anaRender(){
      const lo=Math.min(...span.map(b=>b.a))-bw/2,hi=Math.max(...span.map(b=>b.a))+bw/2,rg=run?anaPace(hi)+"–"+anaPace(lo)+" /km":Math.round(lo)+"–"+Math.round(hi)+" W";
      const ax=pts.map(p=>p.a),cy=pts.map(p=>p.c),[xa,xb]=anaPad(Math.min(...ax),Math.max(...ax),.05),[ya,yb]=anaPad(Math.min(...cy),Math.max(...cy),.1);
      ecard=`<div class="ana-card up"><span class="ana-k">${ALT("Rythme le plus efficient","Most efficient pace")}</span><b>${rg}</b><span class="ana-s">${run?ALT("environ "+Math.round(opt.s)+" battements par km","about "+Math.round(opt.s)+" beats per km"):ALT("environ "+(Math.round(opt.s*100)/100)+" W par battement","about "+(Math.round(opt.s*100)/100)+" W per beat")} · ${opt.nn} ${ALT("sorties","outings")}</span></div>`;
-     ce=anaPlot({xs:[xa,xb],ys:[ya,yb],inv:run?false:false,xt:anaTicks(xa,xb,6,run?anaPace:(v=>Math.round(v)+"")),yt:anaTicks(ya,yb,4,v=>run?Math.round(v)+"":(Math.round(v*100)/100)+""),al:ALT("Efficience selon l'allure","Efficiency by pace"),draw:(X,Y)=>{
+     ce=anaPlot({xs:[xa,xb],ys:[ya,yb],inv:run?false:false,xt:anaTicks(xa,xb,6,run?anaPace:(v=>Math.round(v)+"")),yt:anaTicks(ya,yb,4,v=>run?Math.round(v)+"":(Math.round(v*100)/100)+""),al:ALT("Efficience selon l'allure","Efficiency by pace"),yl:run?ALT("Battements par km","Beats per km"):ALT("W par battement","W per beat"),xl:run?ALT("Allure (min/km)","Pace (min/km)"):ALT("Puissance (W)","Power (W)"),draw:(X,Y)=>{
        const xs_=run?(v=>X(xa+xb-v)):X;
        return `<rect x="${xs_(run?lo:lo).toFixed(1)}" y="10" width="${Math.abs(xs_(hi)-xs_(lo)).toFixed(1)}" height="176" fill="var(--bike)" opacity=".12"/>`+
        pts.map(p=>`<circle class="ana-dot" data-id="${p.x.id}" cx="${xs_(p.a).toFixed(1)}" cy="${Y(p.c).toFixed(1)}" r="3.2" fill="${col}" opacity=".3"><title>${frDate(p.x.d)} · ${M.fmt(p.a)}${M.unit} · ${run?Math.round(p.c)+" bpm/km":Math.round(p.c*100)/100+" W/bpm"}</title></circle>`).join("")+
@@ -3516,7 +3566,7 @@ async function anaDetail(id,keep){
   const chips=avail.map(i=>`<button type="button" class="ana-chip" data-s="${i}" aria-pressed="${on.includes(i)}">${ALT(ANA_SER[i].lab[0],ANA_SER[i].lab[1])}</button>`).join("");
   let charts="",dr=null;
   on.forEach((id,ix)=>{const D=ANA_SER[id],P=bucket(id).filter(p=>p.v!=null);if(P.length<4)return;const c=D.c||mcol,vs=P.map(p=>p.v),[a,b]=anaPad(Math.min(...vs),Math.max(...vs),.12);
-    charts+=`<div class="ana-ser"><div class="ana-leg"><span style="--c:${c}">${ALT(D.lab[0],D.lab[1])}</span></div>`+anaPlot({xs:[t0,t1],ys:[a,b],inv:!!D.inv,H:ix===on.length-1?165:130,xt:ix===on.length-1?anaTicks(t0,t1,6,v=>Math.round(v)+" min"):[],yt:anaTicks(a,b,3,D.f),al:ALT(D.lab[0],D.lab[1]),draw:(X,Y)=>`<polyline fill="none" stroke="${c}" stroke-width="2" stroke-linejoin="round" points="${P.map(p=>X(p.t).toFixed(1)+","+Y(p.v).toFixed(1)).join(" ")}"/>`})+`</div>`});
+    charts+=`<div class="ana-ser"><div class="ana-leg"><span style="--c:${c}">${ALT(D.lab[0],D.lab[1])}</span></div>`+anaPlot({xs:[t0,t1],ys:[a,b],inv:!!D.inv,H:150,xt:anaTicks(t0,t1,6,v=>Math.round(v)+" min"),yt:anaTicks(a,b,3,D.f),yl:ALT(D.lab[0],D.lab[1])+(id==="pace"?" (min/km)":""),hg:"det",hov:P.map(p=>[p.t,anaTime(p.t*60)+"\n"+ALT(D.lab[0],D.lab[1])+" : "+D.f(p.v)+(id==="pace"?" /km":""),p.v]),al:ALT(D.lab[0],D.lab[1]),draw:(X,Y)=>`<polyline fill="none" stroke="${c}" stroke-width="2" stroke-linejoin="round" points="${P.map(p=>X(p.t).toFixed(1)+","+Y(p.v).toFixed(1)).join(" ")}"/>`})+`</div>`});
   /* dérive : efficacité (vitesse ou W par battement) 1re vs 2e moitié */
   if(avail.includes("hr")){const main=x.k==="bike"&&avail.includes("watts")?"watts":(avail.includes("pace")?"pace":"speed"),H=bucket("hr"),Q=bucket(main),ok=[];for(let i=0;i<B;i++)if(H[i].v&&Q[i].v)ok.push({h:H[i].v,q:main==="pace"?1000/Q[i].v:Q[i].v});
     if(ok.length>=8){const half=Math.floor(ok.length/2),ef=a=>anaMean(a.map(p=>p.q))/anaMean(a.map(p=>p.h));dr=(ef(ok.slice(0,half))-ef(ok.slice(half)))/ef(ok.slice(0,half))*100}}
