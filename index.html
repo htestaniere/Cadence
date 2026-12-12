@@ -187,7 +187,7 @@ html[lang="en"] .ovd.dnow h3 .dn em::after{content:" · today"}
 .edrow{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}.edrow .ede{font-weight:600}.edrow .edr{color:var(--muted)}
 .nm{display:inline-flex;align-items:center;gap:4px}.nm input{text-align:center;padding:5px 2px}.nmw{display:inline-flex;align-items:center;gap:6px}.nmw small{color:var(--muted)}
 .hmc{display:inline-flex;align-items:center;gap:4px;flex-wrap:wrap}.hmc small{color:var(--muted);margin-right:6px}.hmc .hm-h{width:46px}.hmc .hm-m{width:52px}.hmc input{text-align:center}.hmc.dis{opacity:.55}.stp{width:30px;height:30px;border-radius:8px;border:1px solid var(--line);background:var(--panel);color:var(--ink);font-size:17px;line-height:1;padding:0;cursor:pointer;font-weight:700}.stp:hover{border-color:var(--accent);color:var(--accent)}
-.seg{display:flex;gap:4px;flex-wrap:wrap}
+.seg{display:flex;gap:4px;flex-wrap:wrap}.tile .dnl{color:var(--ink);margin-top:2px}.tile .dnl b{color:var(--bike)}
 .season{margin:0 0 14px}.season>summary{cursor:pointer;list-style:none;display:flex;align-items:center;gap:8px}.season>summary::-webkit-details-marker{display:none}.season>summary::after{content:"▾";color:var(--muted);font-size:13px}.season:not([open])>summary::after{content:"▸"}
 .season .sz{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin-top:8px}
 .sz-sc{overflow-x:auto;padding-bottom:4px;-webkit-overflow-scrolling:touch}.sz-m{position:relative;height:16px;font-size:11px;color:var(--muted);text-transform:capitalize;font-weight:700}.sz-m span{position:absolute;top:0;border-left:1px solid var(--line);padding-left:4px}
@@ -202,13 +202,14 @@ html[lang="en"] .ovd.dnow h3 .dn em::after{content:" · today"}
 .mainnav{display:flex;gap:4px;background:rgba(255,255,255,.08);border-radius:10px;padding:3px;margin-left:auto}
 .mainnav button{background:none;border:0;color:#fff;opacity:.72;font-weight:700;font-size:14px;padding:8px 14px;border-radius:8px;cursor:pointer;display:flex;align-items:center;gap:6px}
 .mainnav button[aria-current="page"]{background:#fff;color:#111;opacity:1}.mainnav .ni{font-size:15px}
-body[data-view="home"] .topov,body[data-view="home"] main,body[data-view="ana"] .topov,body[data-view="ana"] main{display:none}
-body:not([data-view="home"]) #home{display:none}
+body[data-view="home"] .topov,body[data-view="home"] main,body[data-view="season"] .topov,body[data-view="season"] main,body[data-view="ana"] .topov,body[data-view="ana"] main{display:none}
+body:not([data-view="home"]) #home{display:none}body:not([data-view="season"]) #seasonPage{display:none}
+#seasonPage{padding:16px 20px 40px}.sp-in{max-width:1200px;margin:0 auto}.sp-h{display:flex;align-items:center;gap:12px;margin-bottom:12px}.sp-h h2{margin:0;flex:1;font-family:'Barlow Condensed',sans-serif;font-style:italic;font-weight:800;font-size:30px}#seasonPage .sz{margin-top:0;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px}#seasonPage .sz-b{height:44px}#seasonPage .sz-rr{min-height:24px}#seasonPage .sz-r{width:22px;height:22px;font-size:11px}@media(max-width:700px){#seasonPage{padding:12px}}
 body[data-view="ana"] #ana{position:static;inset:auto;z-index:auto;overflow:visible;background:none}
 body[data-view="ana"] #anaClose{display:none}body[data-view="ana"] .ana-h{position:static}body[data-view="ana"] .ana-tabs{top:64px}
 #home{padding:16px 20px 40px}.hm-in{max-width:1200px;margin:0 auto}
 .hm-top{display:flex;align-items:baseline;gap:12px;margin-bottom:14px}.hm-top h2{margin:0;font-family:'Barlow Condensed',sans-serif;font-style:italic;font-weight:800;font-size:30px}.hm-top span{color:var(--muted);text-transform:capitalize;flex:1}
-.hm-g{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:16px;align-items:start}.hm-side{display:flex;flex-direction:column;gap:16px}
+.hm-g{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:16px;align-items:start}.hm-side{display:flex;flex-direction:column;gap:16px}
 .hm-card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px}.hm-card h3{margin:0 0 12px;font-size:13px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted)}.hm-card h4{margin:16px 0 6px;font-size:13px;color:var(--muted)}
 .hs{border-left:4px solid var(--c);background:color-mix(in srgb,var(--c) 7%,transparent);border-radius:10px;padding:12px 14px;margin-bottom:10px}
 .hs-h{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.hs-h b{font-size:16px;flex:1 1 200px}.hs-d{color:var(--muted);font-size:13px}.hs-h .spb{background:var(--c);color:#fff;font-size:10px;font-weight:800;padding:2px 6px;border-radius:5px;text-transform:uppercase}
@@ -228,15 +229,15 @@ body[data-view="ana"] #anaClose{display:none}body[data-view="ana"] .ana-h{positi
 .hm-ana{margin-top:16px}.hf-sl{display:flex;flex-wrap:wrap;justify-content:space-between;gap:6px;font-size:13px;background:var(--bg);border-radius:10px;padding:8px 10px;margin-top:10px}.hf-sl span:last-child{color:var(--muted)}
 .hf-ch{margin-top:12px}.hf-tabs{display:flex;gap:4px;flex-wrap:wrap;margin-bottom:6px}.hf-tabs button{padding:4px 10px;border-radius:999px;border:1px solid var(--line);background:none;color:var(--muted);font-size:12px;font-weight:700;cursor:pointer}.hf-tabs button[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:var(--bg)}
 body.icu-on .icu-hide{display:none}.icu-sync{font-size:12px;color:var(--bike);margin:4px 0}.hm-ah{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:12px}.hm-ah h3{margin:0;flex:1}.hm-ah .seg{min-width:170px;flex:0 0 auto}
-.hm-ana .ana-cards{display:grid;margin-bottom:12px}.hm-ana .ana-sec h3{text-transform:none;letter-spacing:0;color:var(--ink);font-size:16px;margin:0 0 6px}.hm-ana .ana-sec{margin-top:14px}.hm-ana .ana-verdict{margin-bottom:12px}
-@media(max-width:860px){.hm-g{grid-template-columns:1fr}}
+.hm-ana .ana-cards{display:grid;margin-bottom:12px;grid-template-columns:repeat(auto-fit,minmax(170px,1fr))}.hm-ana .ana-card{padding:9px 12px}.hm-ana .ana-card b{font-size:24px}.hm-ana .ana-cards{gap:8px}.hm-ab{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:18px;align-items:start}.hm-ab>div>.ana-sec{margin-top:0}.hm-ana .ana-t{font-size:13px}.hm-ana .ana-t td,.hm-ana .ana-t th{padding:7px 8px}.hm-ana .ana-sec h3{text-transform:none;letter-spacing:0;color:var(--ink);font-size:16px;margin:0 0 6px}.hm-ana .ana-sec{margin-top:14px}.hm-ana .ana-verdict{margin-bottom:12px}
+@media(max-width:860px){.hm-g{grid-template-columns:1fr}}@media(max-width:1000px){.hm-ab{grid-template-columns:1fr}}
 @media(max-width:700px){
  .mainnav{position:fixed;left:0;right:0;bottom:0;z-index:45;margin:0;border-radius:0;background:var(--bar);padding:6px 6px calc(6px + env(safe-area-inset-bottom));justify-content:space-around;border-top:1px solid rgba(255,255,255,.12)}
  .mainnav button{flex-direction:column;gap:2px;font-size:11px;padding:6px 10px;flex:1}.mainnav .ni{font-size:19px}
  body{padding-bottom:70px}#home{padding:12px 12px 30px}body[data-view="ana"] .ana-tabs{top:56px}}
 
 .ana{position:fixed;inset:0;z-index:60;background:var(--bg);overflow:auto;-webkit-overflow-scrolling:touch}
-.ana-in{max-width:980px;margin:0 auto;padding:14px 16px 60px}
+.ana-in{max-width:1240px;margin:0 auto;padding:14px 16px 60px}
 .ana-h{display:flex;align-items:center;gap:8px;position:sticky;top:0;background:var(--bg);padding:6px 0 10px;z-index:2}
 .ana-h h2{margin:0;flex:1;font-family:'Barlow Condensed',sans-serif;font-style:italic;font-weight:800;font-size:26px}
 .ana-bar{display:flex;gap:10px 14px;flex-wrap:wrap;align-items:flex-end;margin-bottom:14px}
@@ -283,6 +284,18 @@ body.ana-fs-on{overflow:hidden}
 #anaBody[data-tab="res"] .ana-cards[data-t="res"]{display:grid}
 .ana-verdict{background:var(--panel);border:1px solid var(--line);border-left:4px solid var(--bike);border-radius:12px;padding:12px 16px;margin-bottom:12px}.ana-verdict b{font-size:15px}.ana-verdict ul{margin:6px 0 0;padding-left:18px;line-height:1.55;font-size:14px}
 .ana-sec{margin-top:4px}.ana-sec+.ana-sec{margin-top:26px}
+@media(min-width:1000px){
+ #anaBody[data-tab="res"],#anaBody[data-tab="prog"],#anaBody[data-tab="eff"]{display:grid;gap:18px 20px;align-items:start}
+ #anaBody[data-tab="res"]{grid-template-columns:minmax(0,1fr) minmax(0,1.15fr)}
+ #anaBody[data-tab="res"] .ana-tabs,#anaBody[data-tab="prog"] .ana-tabs,#anaBody[data-tab="eff"] .ana-tabs{grid-column:1/-1}
+ #anaBody[data-tab="res"] .ana-verdict,#anaBody[data-tab="res"] .ana-cards{grid-column:1;margin:0}
+ #anaBody[data-tab="res"] .ana-sec[data-t="res"]{grid-column:2;grid-row:2/span 2;margin:0}
+ #anaBody[data-tab="prog"],#anaBody[data-tab="eff"]{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+ #anaBody[data-tab="prog"] .ana-sec,#anaBody[data-tab="eff"] .ana-sec{margin:0;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px}
+ #anaBody[data-tab="prog"] .ana-sec .ana-svg,#anaBody[data-tab="eff"] .ana-sec .ana-svg{border:0;background:none}
+ #anaBody[data-tab="prog"] .ana-sec[data-t="prog"]:first-of-type{grid-column:1/-1}
+ #anaBody[data-tab="res"] .ana-cards{grid-template-columns:repeat(auto-fit,minmax(180px,1fr))}
+}
 body.ana-on{overflow:hidden}
 @media(max-width:560px){.ana-bar .seg{width:100%}.ana-bar label{flex:1 1 40%}.ana-bar input,.ana-bar select{width:100%}.ana-card b{font-size:26px}}
 
@@ -655,7 +668,7 @@ body.locked #updBtn{opacity:.4;cursor:not-allowed}
 <header class="appbar">
   <div class="brand"><i class="logo" aria-hidden="true"><svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg"><g transform="translate(50 50) scale(1.1) translate(-51.5 -50)"><polygon points="25,27 83,27 80,38 22,38" fill="#fff"/><polygon points="41,46 83,46 80,57 38,57" fill="#fff"/><polygon points="57,65 83,65 80,76 54,76" fill="#fff"/></g></svg></i><b>Cadence</b><span id="sportLab"></span></div>
   <button type="button" id="myWeek" hidden>Ma semaine</button>
-  <nav class="mainnav" aria-label="Navigation"><button type="button" data-view="home"><span class="ni">🏠</span><span>Aujourd'hui</span></button><button type="button" data-view="plan"><span class="ni">🗓️</span><span>Planning</span></button><button type="button" data-view="ana"><span class="ni">📈</span><span>Analyse</span></button></nav>
+  <nav class="mainnav" aria-label="Navigation"><button type="button" data-view="home"><span class="ni">🏠</span><span>Aujourd'hui</span></button><button type="button" data-view="plan"><span class="ni">🗓️</span><span>Planning</span></button><button type="button" data-view="season"><span class="ni">🏁</span><span>Saison</span></button><button type="button" data-view="ana"><span class="ni">📈</span><span>Analyse</span></button></nav>
   <button type="button" id="wizOpen" class="ghost">Assistant</button>
   <button type="button" id="menuBtn" class="burger" aria-label="Ouvrir les réglages" aria-controls="drawer" aria-expanded="false"><span></span><span></span><span></span></button>
 </header>
@@ -843,11 +856,11 @@ body.locked #updBtn{opacity:.4;cursor:not-allowed}
 </div>
 <div class="dlgbg" id="dlgBg" hidden><div class="dlg" id="dlg" role="dialog" aria-modal="true"></div></div>
 <section id="home" aria-label="Aujourd'hui"></section>
+<section id="seasonPage" class="season" aria-label="Saison"><div class="sp-in"><div class="sp-h"><h2>🏁 <span>Ma saison</span></h2><button type="button" class="ghost" id="szRaces">✏️ <span>Gérer mes courses</span></button></div><div id="seasonBody"></div></div></section>
 <div class="topov">
 <div class="viewbar" id="viewBar" hidden role="status"></div>
 <div class="planbar" id="planBar"></div>
 
-<details class="season" id="season" open><summary><h2 class="ov-title">🗓️ Ma saison</h2></summary><div id="seasonBody"></div></details>
 <section class="bloc-wrap" id="blocWrap" hidden aria-label="Préparation"><h2 class="ov-title" id="blocTitle">Préparation</h2><div class="bloc" id="bloc"></div></section>
 <section class="ov-wrap" aria-label="Vue d'ensemble de la semaine"><div class="ovt"><h2 class="ov-title" id="ovTitle">Vue d'ensemble</h2><button type="button" class="ghost ovmore" id="ovMore" aria-label="Options de la semaine">⋯ Options de la semaine</button><button type="button" class="ghost ovmore" id="ovIcu">Envoyer vers intervals.icu</button><button type="button" class="ghost ovmore" id="ovUndo" disabled>↶ Annuler</button><button type="button" class="ghost ovmore" id="mvReset" hidden>↺ Planning d'origine</button></div><div class="ov" id="ov"></div></section>
 <section class="ovsel" id="ovSel" hidden aria-live="polite"></section>
@@ -2539,7 +2552,7 @@ document.addEventListener("click",e=>{const b=e.target.closest("[data-cap]");if(
   if(b.dataset.cap==="av"){openWiz(6);return}
   if(b.dataset.cap==="auto"){setWo(b.dataset.d,{km:undefined,ns:undefined});render();gToast("Volume de la semaine revenu au calcul automatique.");return}
   const v=+b.dataset.v,el=$("volTarget");el.value=v;el.dispatchEvent(new Event("input",{bubbles:true}));if(typeof save==="function")save();gToast(`Semaine de base passée à ${hm(v*60)}.`)});
-var DONE=(()=>{try{return JSON.parse(localStorage.getItem("gen-done")||"{}")}catch(e){return{}}})(),DONE_BUSY=false,DONE_T=0;
+var DONE=(()=>{try{return JSON.parse(localStorage.getItem("gen-done")||"{}")}catch(e){return{}}})(),DONE_BUSY=false,DONE_T=0,DONE_K="";
 function bvRows(R,A){
   const dn=R.P.date<=todayISO()&&DONE?DONE[R.P.date]:null;
   const spec=[["swim","v-swim",ALT("Nat.","Swim"),A.tot.swim,A.swimK,x=>fr(x.toFixed(1))],["bike","v-bike",ALT("Vélo","Bike"),A.tot.bike,A.bikeK,x=>String(Math.round(x))],["run","v-run",ALT("CAP","Run"),A.tot.run,A.runK,x=>String(Math.round(x))]];
@@ -2549,11 +2562,10 @@ function bvRows(R,A){
     const P=h?[hm(d[0]),hm(tm)]:[f(d[1]),f(tk)+" km"],Q=h?[f(d[1]),f(tk)+" km"]:[hm(d[0]),hm(tm)];
     return `<span class="${cls} dn2" title="${ALT("réalisé / objectif","done / target")}"><i></i>${lab} <b><u class="dv">${P[0]}</u> / ${P[1]}</b><em>${Q[0]} / ${Q[1]}</em><u class="pbar"><s style="width:${Math.min(100,Math.round(r*100))}%"></s></u></span>`}).join("")}
 async function icuSyncDone(){
-  if(DONE_BUSY||!icuKey()||Date.now()-DONE_T<10*60*1000)return;
-  const past=(window.__all||[]).filter(R=>R.P.date<=todayISO()).map(R=>R.P.date);
-  if(!past.length)return;DONE_BUSY=true;
+  const past=(window.__all||[]).filter(R=>R.P.date<=todayISO()).map(R=>R.P.date).sort(),pk=past.join(",");
+  if(DONE_BUSY||!icuKey()||!past.length||(pk===DONE_K&&Date.now()-DONE_T<10*60*1000))return;DONE_BUSY=true;DONE_K=pk;
   try{const a=await icuCall(`/activities?oldest=${past[0]}&newest=${addDays(past[past.length-1],6)}`,{method:"GET"});
-    if(Array.isArray(a)){const nd={...DONE};past.forEach(d=>nd[d]={swim:[0,0],bike:[0,0],run:[0,0]});
+    if(Array.isArray(a)){const nd={...DONE};past.forEach(d=>nd[d]={swim:[0,0],bike:[0,0],run:[0,0],renfo:[0,0],other:[0,0],t:Date.now()});
       a.forEach(x=>{if(!x||!(x.moving_time>0)||!x.start_date_local)return;const d=mondayOf(String(x.start_date_local).slice(0,10)),k=ICU_SPORT(x.type);if(nd[d]&&nd[d][k]){nd[d][k][0]+=x.moving_time/60;nd[d][k][1]+=(x.distance||0)/1000}});
       DONE=nd;try{localStorage.setItem("gen-done",JSON.stringify(nd))}catch(e){}DONE_T=Date.now();DONE_BUSY=false;render();return}
     DONE_T=Date.now()}catch(e){DONE_T=Date.now()-5*60*1000}
@@ -2622,12 +2634,14 @@ function render(){
   const pct=k=>total?(100*tot[k]/total):0;
 
   const ZT=ZTARGET[R.type]||[78,82,"semaine"];
+  const DN=R.P.date<=todayISO()&&DONE&&DONE[R.P.date]?DONE[R.P.date]:null,cur=addDays(R.P.date,6)>=todayISO(),dmin=k=>DN&&DN[k]?DN[k][0]:0,dTot=DN?["swim","bike","run","renfo","other"].reduce((a,k)=>a+dmin(k),0):0;
+  const dl=(k,pl)=>DN?`<span class="s dnl">${cur?ALT("fait à ce jour","done so far"):ALT("réalisé","done")} <b>${hm(dmin(k))}</b>${pl>0?` · ${Math.round(dmin(k)/pl*100)} %`:""}${DN[k]&&DN[k][1]>0?` · ${fr((DN[k][1]).toFixed(k==="swim"?1:0))} km`:""}</span>`:"";
   $("summary").innerHTML=`
-   <div class="tile"><span class="k">Total</span><span class="v">${hm(total)}</span><span class="s">estimé ${hm(R.vol*60)}</span>
+   <div class="tile">${DN?`<span class="k">${cur?ALT("Total fait à ce jour","Total done so far"):ALT("Total réalisé","Total done")}</span><span class="v">${hm(dTot)}</span><span class="s">${ALT("prévu","planned")} ${hm(total)} · ${total>0?Math.round(dTot/total*100):0} %${dmin("other")>0?` · ${ALT("dont autres sports","incl. other sports")} ${hm(dmin("other"))}`:""}</span>`:`<span class="k">Total</span><span class="v">${hm(total)}</span><span class="s">estimé ${hm(R.vol*60)}</span>`}
      <div class="bar" aria-hidden="true"><i style="width:${pct("swim")}%;background:var(--swim)"></i><i style="width:${pct("bike")}%;background:var(--bike)"></i><i style="width:${pct("run")}%;background:var(--run)"></i><i style="width:${pct("renfo")}%;background:var(--renfo)"></i></div></div>
-   <div class="tile" ${HAS("swim")?"":"hidden"}><span class="k">Natation</span><span class="v" style="color:var(--swim)">${hm(tot.swim)}</span><span class="s">≈ ${fr(swimK.toFixed(1))} km / ${TV('swim',R)} visés</span></div>
-   <div class="tile" ${HAS("bike")?"":"hidden"}><span class="k">Vélo</span>${(()=>{const km=Math.round(tot.bike*(+$("vbike").value||30)/60),h=unitOf("bike")==="h";return `<span class="v" style="color:var(--bike)">${h?hm(tot.bike):km+" km"}</span><span class="s">${h?km+" km":hm(tot.bike)} · ${TV('bike',R)} visés</span>`})()}</div>
-   <div class="tile" ${HAS("run")?"":"hidden"}><span class="k">${SPORT==="trail"?"Trail":"Course à pied"}</span>${(()=>{const h=unitOf("run")==="h";return `<span class="v" style="color:var(--run)">${h?hm(tot.run):Math.round(runK)+" km"}</span><span class="s">${h?Math.round(runK)+" km":hm(tot.run)} · ${TV('run',R)} visés${SPORT==="trail"?` · D+ ≈ ${A.dplus} m`:""}</span>`})()}</div>
+   <div class="tile" ${HAS("swim")?"":"hidden"}><span class="k">Natation</span><span class="v" style="color:var(--swim)">${hm(tot.swim)}</span><span class="s">≈ ${fr(swimK.toFixed(1))} km / ${TV('swim',R)} visés</span>${dl("swim",tot.swim)}</div>
+   <div class="tile" ${HAS("bike")?"":"hidden"}><span class="k">Vélo</span>${(()=>{const km=Math.round(tot.bike*(+$("vbike").value||30)/60),h=unitOf("bike")==="h";return `<span class="v" style="color:var(--bike)">${h?hm(tot.bike):km+" km"}</span><span class="s">${h?km+" km":hm(tot.bike)} · ${TV('bike',R)} visés</span>`})()}${dl("bike",tot.bike)}</div>
+   <div class="tile" ${HAS("run")?"":"hidden"}><span class="k">${SPORT==="trail"?"Trail":"Course à pied"}</span>${(()=>{const h=unitOf("run")==="h";return `<span class="v" style="color:var(--run)">${h?hm(tot.run):Math.round(runK)+" km"}</span><span class="s">${h?Math.round(runK)+" km":hm(tot.run)} · ${TV('run',R)} visés${SPORT==="trail"?` · D+ ≈ ${A.dplus} m`:""}</span>`})()}${dl("run",tot.run)}</div>
    <div class="tile"><span class="k">Charge</span><span class="v">${A.tss} TSS</span><span class="s">CTL ${Math.round(R.ctl0)} → ${Math.round(R.ctl1)} (${R.ramp>=0?"+":""}${R.ramp.toFixed(1)}) · TSB fin ${Math.round(R.tsb)}</span></div>
    <div class="tile"><span class="k">Part en Z1–Z2</span><span class="v" style="color:${endur>=ZT[0]-3&&endur<=ZT[1]+5?"var(--ok)":"var(--warn)"}">≈ ${endur} %</span><span class="s">visée ${ZT[0]}–${ZT[1]} % (${ZT[2]})</span></div>`;
 
@@ -3622,7 +3636,7 @@ function anaRender(){for(const kk in ANA_SPEC)delete ANA_SPEC[kk];for(const kk i
        `<polyline fill="none" stroke="${col}" stroke-width="2.6" stroke-linejoin="round" points="${S.map(b=>xs_(b.a).toFixed(1)+","+Y(b.s).toFixed(1)).join(" ")}"/>`+
        `<circle cx="${xs_(opt.a).toFixed(1)}" cy="${Y(opt.s).toFixed(1)}" r="6" fill="var(--bg)" stroke="var(--bike)" stroke-width="3"/>`}})}}}
   const exp=(t,tx)=>`<details class="ana-help"><summary>${t}</summary><p>${tx}</p></details>`,HL=ALT("Comment lire ce graphique","How to read this chart"),cv=anaCurveTable(k),wl=anaWellChart();
-  const TABS=[["res",ALT("Résumé","Summary")],["prog",ALT("Progression","Progress")],["eff",ALT("Efficience","Efficiency")],["sess",ALT("Séances","Sessions")],["explo",ALT("Explorateur","Explorer")]],tab=A.tab||"res";
+  const TABS=[["prog",ALT("Progression","Progress")],["eff",ALT("Efficience","Efficiency")],["sess",ALT("Séances","Sessions")],["explo",ALT("Explorateur","Explorer")]],tab=A.tab&&A.tab!=="res"?A.tab:"prog";
   const V=[];{if(wk.length>=8){const a=anaMean(wk.slice(-4).map(w=>w.v)),b=anaMean(wk.slice(-8,-4).map(w=>w.v)),d=a-b,good=M.inv?d<0:d>0,amt=Math.abs(Math.round(d))+(k==="run"?" s/km":" W");V.push(Math.abs(d)<(k==="run"?2:3)?ALT("Ta forme aérobie est stable sur le dernier mois (à "+ref+" bpm).","Your aerobic fitness is stable over the last month (at "+ref+" bpm)."):good?ALT("Ta forme aérobie progresse : à "+ref+" bpm, tu "+(k==="run"?"cours "+amt+" plus vite":"pousses "+amt+" de plus")+" que le mois précédent.","Your aerobic fitness is improving: at "+ref+" bpm you are "+amt+(k==="run"?" faster":" stronger")+" than the previous month."):ALT("Ta forme à FC égale a baissé de "+amt+" sur le dernier mois : regarde la fatigue avant de conclure.","Your fitness at equal HR dropped by "+amt+" over the last month: check fatigue before concluding."))}
    if(effTxt)V.push(ALT("Ton rythme le plus économe se situe vers "+effTxt+".","Your most economical pace is around "+effTxt+"."));
    if(decs.length){const dv=decs[decs.length-1].v;V.push(dv<=5?ALT("Dérive cardiaque récente de "+(Math.round(dv*10)/10)+" % : ta base aérobie tient la durée.","Recent cardiac drift of "+(Math.round(dv*10)/10)+"%: your aerobic base holds."):ALT("Dérive cardiaque récente de "+(Math.round(dv*10)/10)+" % : la durabilité est à travailler (sorties longues régulières).","Recent cardiac drift of "+(Math.round(dv*10)/10)+"%: durability needs work (steady long outings)."))}
@@ -3768,7 +3782,7 @@ async function icuBilan(date){
   plan.forEach(p=>{if(S[p.k])S[p.k].pl+=p.min});
   let tss=0,z12=0,zt=0;
   acts.forEach(c=>{if(S[c.k]){S[c.k].dn+=c.min;S[c.k].n++;S[c.k].km+=(c.a.distance||0)/1000}tss+=c.a.icu_training_load||0;if(c.k!=="renfo"&&c.k!=="other"){const [a,b]=bilZ(c.a);z12+=a;zt+=b}});
-  try{if(addDays(date,6)<t0){DONE[date]={swim:[S.swim.dn,S.swim.km],bike:[S.bike.dn,S.bike.km],run:[S.run.dn,S.run.km]};localStorage.setItem("gen-done",JSON.stringify(DONE))}}catch(e){}
+  try{if(addDays(date,6)<t0){DONE[date]={...(DONE[date]||{}),swim:[S.swim.dn,S.swim.km],bike:[S.bike.dn,S.bike.km],run:[S.run.dn,S.run.km],renfo:[S.renfo.dn,0]};localStorage.setItem("gen-done",JSON.stringify(DONE))}}catch(e){}
   const plTot=sp.reduce((a,k)=>a+S[k].pl,0),dnTot=sp.reduce((a,k)=>a+S[k].dn,0);
   const due=plan.filter(p=>p.st!=="later"&&p.st!=="today"),nOk=due.filter(p=>p.act).length,nMiss=due.filter(p=>p.st==="miss").length;
   const pz=zt>600?Math.round(100*z12/zt):null,allDue=due.length===plan.length;
@@ -4267,7 +4281,7 @@ let VIEWM=(()=>{try{return localStorage.getItem("gen-view")||"home"}catch(e){ret
 function setView(v){VIEWM=v;try{localStorage.setItem("gen-view",v)}catch(e){}document.body.dataset.view=v;
   document.querySelectorAll(".mainnav button").forEach(b=>b.setAttribute("aria-current",b.dataset.view===v?"page":"false"));
   if(v==="ana"){$("ana").hidden=false;anaLoad()}else $("ana").hidden=true;
-  if(v==="home")renderHome();window.scrollTo({top:0})}
+  if(v==="home")renderHome();if(v==="season")try{renderSeason()}catch(e){}window.scrollTo({top:0})}
 async function homeLoad(force){if(!icuKey()||HM.busy)return;if(!force&&HM.acts&&Date.now()-HM.t<10*60*1000)return;HM.busy=true;const td=todayISO();
   try{const [a,w]=await Promise.all([icuCall(`/activities?oldest=${addDays(td,-63)}&newest=${td}`,{method:"GET"}),icuCall(`/wellness?oldest=${addDays(td,-90)}&newest=${td}`,{method:"GET"}).catch(()=>null)]);
     HM.acts=(Array.isArray(a)?a:[]).filter(x=>x&&x.moving_time>0&&x.start_date_local).sort((p,q)=>String(p.start_date_local).localeCompare(String(q.start_date_local)));
@@ -4340,18 +4354,19 @@ function renderHome(){const box=$("home");if(!box)return;if(!HM.acts&&icuKey()&&
   if(nr){const n=Math.round((parseISO(nr.d)-parseISO(td))/864e5);race=`<div class="hr"><div><span class="hr-t">${ALT("Course ","Race ")}${esc(nr.t||"")}${nr.t==="A"?ALT(" · objectif"," · goal"):""}</span><b>${esc(nr.n||ALT("Course","Race"))}</b><span>${frDate(nr.d)}${R&&R.type&&TYPELAB[R.type]?" · "+ALT("semaine ","week: ")+TYPELAB[R.type]:""}</span></div><div class="hr-n"><b>${n}</b><span>${n===1?ALT("jour","day"):ALT("jours","days")}</span></div></div>`}
   box.innerHTML=`<div class="hm-in">
    <div class="hm-top"><h2>${hello}</h2><span>${new Date().toLocaleDateString(LOC(),{weekday:"long",day:"numeric",month:"long"})}</span>${icuKey()?`<button type="button" class="ghost" id="homeRf" title="${ALT("Actualiser depuis intervals.icu","Refresh from intervals.icu")}">⟳</button>`:""}</div>
-   <div class="hm-g">
+   <div class="hm-g"><div class="hm-side">
     <section class="hm-card hm-today"><h3>${ALT("Aujourd'hui","Today")}</h3>${today}${R?`<div class="hm-a"><button type="button" class="ghost" data-goview="plan">${ALT("Voir la semaine","See the week")}</button>${icuKey()?`<button type="button" class="ghost" id="homeSend">${ALT("Envoyer la semaine sur ma montre","Send the week to my watch")}</button>`:""}</div>`:""}
      ${tomorrow?`<h4>${ALT("Demain","Tomorrow")}</h4><ul class="hm-tm">${tomorrow}</ul>`:""}</section>
+     ${week?`<section class="hm-card"><h3>${ALT("Ma semaine","My week")}</h3>${week}</section>`:""}
+     ${race?`<section class="hm-card"><h3>${ALT("Prochaine course","Next race")}</h3>${race}</section>`:""}
+    </div>
     <div class="hm-side">
      <section class="hm-card"><h3>${ALT("État de forme","Form")}</h3>${form}${trend}</section>
-     ${race?`<section class="hm-card"><h3>${ALT("Prochaine course","Next race")}</h3>${race}</section>`:""}
-     ${week?`<section class="hm-card"><h3>${ALT("Ma semaine","My week")}</h3>${week}</section>`:""}
      ${lastS?`<section class="hm-card"><h3>${ALT("Dernière séance","Latest session")}</h3>${lastS}</section>`:""}
     </div></div>
    ${icuKey()?`<section class="hm-card hm-ana"><div class="hm-ah"><h3>${ALT("Bilan et prédictions","Summary and predictions")}</h3><div class="seg">${[["run",ALT("Course","Run")],["bike",ALT("Vélo","Bike")]].map(([v,l])=>`<button type="button" data-hsp="${v}" aria-pressed="${ANA.sp===v}">${l}</button>`).join("")}</div><button type="button" class="ghost" data-goview="ana">${ALT("Tout voir dans l'Analyse","See everything in Analysis")} →</button></div>${homeAna()}</section>`:""}</div>`}
 function homeAna(){const b=$("anaBody");if(!ANA.acts)return `<p class="hm-s">${ALT("Lecture de tes sorties…","Reading your outings…")}</p>`;if(!b)return "";
-  const parts=["#anaBody > .ana-verdict","#anaBody > .ana-cards","#anaBody > .ana-sec[data-t=res]"].map(q=>{const e=document.querySelector(q);return e?e.outerHTML:""}).join("");
+  const g=q=>{const e=document.querySelector(q);return e?e.outerHTML:""},L=g("#anaBody > .ana-verdict")+g("#anaBody > .ana-cards"),R=g("#anaBody > .ana-sec[data-t=res]"),parts=L||R?`<div class="hm-ab"><div>${L}</div><div>${R}</div></div>`:"";
   return parts||`<p class="hm-s">${ALT("Pas encore assez de sorties avec fréquence cardiaque.","Not enough outings with heart rate yet.")}</p>`}
 {const _a0=anaRender;anaRender=function(){const o=_a0.apply(this,arguments);if(VIEWM==="home")try{renderHome()}catch(e){console.error(e)}return o}}
 document.addEventListener("click",e=>{const nv=e.target.closest(".mainnav button,[data-goview]");if(nv){e.preventDefault();setView(nv.dataset.view||nv.dataset.goview);return}
@@ -4372,7 +4387,7 @@ function seasonHTML(compact){
   const start=addDays(mondayOf(td.slice(0,8)+"01"),0),lastR=fut.length?mondayOf(fut[fut.length-1].d):mon;let end=addDays(lastR,21);if(end<addDays(mon,7*26))end=addDays(mon,7*26);
   const N=Math.min(70,Math.round((parseISO(end)-parseISO(start))/864e5/7)+1),plan={};(window.__all||[]).forEach((R,k)=>plan[R.P.date]={R,k});
   const weeks=[...Array(N).keys()].map(i=>{const w=addDays(start,7*i),p=plan[w];let t;try{t=p?p.R.type:calType(w).type}catch(e){t="base"}return {w,t,p,rc:rs.filter(r=>r.d>=w&&r.d<=addDays(w,6))}});
-  const cw=compact?20:28,LBL=TYPELAB||{};
+  const cw=compact?20:(window.innerWidth<700?26:Math.max(28,Math.min(40,Math.floor((Math.min(1200,window.innerWidth-40)-70)/N)))),LBL=TYPELAB||{};
   let months="",lastM="";weeks.forEach((x,i)=>{const m=parseISO(addDays(x.w,3)).toLocaleDateString(LOC(),{month:"short",timeZone:"UTC"});if(m!==lastM){months+=`<span style="left:${i*cw}px">${m.charAt(0).toUpperCase()+m.slice(1)}</span>`;lastM=m}});
   const cols=weeks.map((x,i)=>{const now=x.w===mon,past=addDays(x.w,6)<td,rc=x.rc.map(r=>`<i class="sz-r sz-${esc(r.t)}" title="${esc(r.n||"")} · ${frDate(r.d)} · ${esc(r.t)}">${esc(r.t)}</i>`).join("");
     return `<button type="button" class="sz-w${now?" now":""}${past?" past":""}${x.p?" pl":""}" data-sw="${x.w}" style="--c:${SEAS_C[x.t]||"#9aa3ad"}" title="${ALT("Semaine du ","Week of ")}${frDate(x.w)} · ${LBL[x.t]||x.t}${x.rc.length?" · "+x.rc.map(r=>r.n).join(", "):""}"><span class="sz-rr">${rc}</span><span class="sz-b"></span><span class="sz-n">${parseISO(x.w).getUTCDate()}</span></button>`}).join("");
@@ -4385,7 +4400,8 @@ function seasonHTML(compact){
 function renderSeason(){const b=$("seasonBody");if(!b)return;b.innerHTML=seasonHTML(false);const sc=b.querySelector(".sz-sc");if(sc)sc.scrollLeft=Math.max(0,+sc.dataset.now-sc.clientWidth/3)}
 function dlgSeason(){dlgOpen(`<h3>${ALT("Ma saison","My season")}</h3>${seasonHTML(true)}<div class="dl-btns"><button type="button" id="szClose">${ALT("Fermer","Close")}</button></div>`);
   const sc=document.querySelector("#dlg .sz-sc");if(sc)sc.scrollLeft=Math.max(0,+sc.dataset.now-sc.clientWidth/3)}
-document.addEventListener("click",e=>{if(e.target.closest("#szOpen")){e.preventDefault();dlgSeason();return}if(e.target.closest("#szClose")){dlgClose();return}
+document.addEventListener("click",e=>{if(e.target.closest("#szRaces")){const m=$("menuBtn");if(m)m.click();const r=$("rDetails");if(r){r.open=true;setTimeout(()=>r.scrollIntoView({block:"start",behavior:"smooth"}),250)}return}
+  if(e.target.closest("#szOpen")){e.preventDefault();try{closeMenu()}catch(_){}setView("season");return}if(e.target.closest("#szClose")){dlgClose();return}
   const w=e.target.closest(".sz-w[data-sw]");if(!w)return;const p=(window.__all||[]).findIndex(R=>R.P.date===w.dataset.sw);
   if(p>=0){if(!$("dlg").closest(".dlgbg").hidden)dlgClose();setView("plan");const c=document.querySelector(`.bw[data-sel="${p}"]`);if(c)c.click();setTimeout(()=>{const o=$("ovTitle");if(o)o.scrollIntoView({block:"start",behavior:"smooth"})},80)}
   else gToast(ALT("Cette semaine n'est pas encore dans ton planning : génère la préparation jusqu'à ta course pour la voir en détail.","This week is not in your plan yet: generate the build-up to your race to see it in detail."))});
