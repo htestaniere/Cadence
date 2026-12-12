@@ -187,7 +187,12 @@ html[lang="en"] .ovd.dnow h3 .dn em::after{content:" · today"}
 .edrow{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}.edrow .ede{font-weight:600}.edrow .edr{color:var(--muted)}
 .nm{display:inline-flex;align-items:center;gap:4px}.nm input{text-align:center;padding:5px 2px}.nmw{display:inline-flex;align-items:center;gap:6px}.nmw small{color:var(--muted)}
 .hmc{display:inline-flex;align-items:center;gap:4px;flex-wrap:wrap}.hmc small{color:var(--muted);margin-right:6px}.hmc .hm-h{width:46px}.hmc .hm-m{width:52px}.hmc input{text-align:center}.hmc.dis{opacity:.55}.stp{width:30px;height:30px;border-radius:8px;border:1px solid var(--line);background:var(--panel);color:var(--ink);font-size:17px;line-height:1;padding:0;cursor:pointer;font-weight:700}.stp:hover{border-color:var(--accent);color:var(--accent)}
-.seg{display:flex;gap:4px;flex-wrap:wrap}.ldd b.ok{color:var(--bike)}.ldd b.warn{color:#e0a100}.ldd b.bad{color:#e5484d}.tile .dnl{color:var(--ink);margin-top:2px}.tile .dnl b{color:var(--bike)}
+.seg{display:flex;gap:4px;flex-wrap:wrap}
+.bw{border-top:5px solid var(--wt,transparent)!important;background:linear-gradient(to bottom,color-mix(in srgb,var(--wt,transparent) 14%,transparent),transparent 70px)}
+.bw .typ .wtd{display:inline-block;width:10px;height:10px;border-radius:3px;background:var(--wt);margin-right:6px;vertical-align:0}.bw .typ{color:color-mix(in srgb,var(--wt) 75%,var(--ink))}
+.wtp{display:inline-block;padding:2px 10px;border-radius:999px;background:var(--wt);color:#fff;font-size:.62em;font-style:normal;vertical-align:.25em;margin-left:6px;letter-spacing:.02em}
+.wtleg{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:12px;color:var(--muted);margin:8px 2px 0}.wtleg span::before{content:"";display:inline-block;width:12px;height:10px;border-radius:3px;background:var(--wt);margin-right:5px;vertical-align:-1px}
+#ov{border-top:4px solid var(--wt,transparent);border-radius:12px;padding-top:8px}.ldd b.ok{color:var(--bike)}.ldd b.warn{color:#e0a100}.ldd b.bad{color:#e5484d}.tile .dnl{color:var(--ink);margin-top:2px}.tile .dnl b{color:var(--bike)}
 .season{margin:0 0 14px}.season>summary{cursor:pointer;list-style:none;display:flex;align-items:center;gap:8px}.season>summary::-webkit-details-marker{display:none}.season>summary::after{content:"▾";color:var(--muted);font-size:13px}.season:not([open])>summary::after{content:"▸"}
 .season .sz{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin-top:8px}
 .sz-sc{overflow-x:auto;padding-bottom:4px;-webkit-overflow-scrolling:touch}.sz-m{position:relative;height:16px;font-size:11px;color:var(--muted);text-transform:capitalize;font-weight:700}.sz-m span{position:absolute;top:0;border-left:1px solid var(--line);padding-left:4px}
@@ -2588,14 +2593,15 @@ const EDU=()=>[
 ];
 const eduHTML=()=>`<details class="edu"><summary>${ALT("Suggestions d'éducatifs","Drill suggestions")}</summary><div class="edu-b">${EDU().map(g=>`<div class="edu-g"><h5>${g[0]}</h5><ul>${g[1].map(d=>`<li><b>${d[0]}</b> · ${d[1]}</li>`).join("")}</ul></div>`).join("")}<p class="edu-n">${ALT("Choisis 2 ou 3 éducatifs pour la série prévue, 25 à 50 m chacun, avec 15 secondes de récupération.","Pick 2 or 3 drills for the planned set, 25 to 50 m each, with 15 seconds of rest.")}</p></div></details>`;
 const ovdCls=(R,i)=>{const d=addDays(R.P.date,i),t=todayISO();return d<t?" dpast":d===t?" dnow":""};
+function wtCol(t){return({base:"#9aa3ad",cons:"#5b8def",charge:"#d6336c",allegee:"#7fc8a9",affut:"#8a5bd0",courseA:"#e5484d",courseB:"#f0a040",recup:"#b9dccb",saison:"#c9b458"})[t]||"#9aa3ad"}
 function blocHTML(Rs){
   const cards=Rs.map((R,k)=>{const A=R.A,tot=A.tot.swim+A.tot.bike+A.tot.run+A.tot.renfo;
-    return `<button type="button" class="bw${R.P.test?" tw":""}${R.P.date===mondayOf(todayISO())?" now":""}${addDays(R.P.date,6)<todayISO()?" past":""}" data-sel="${k}" aria-pressed="${k===SEL}"><div class="t1">S${k+1}<span>${R.P.date===mondayOf(todayISO())?"cette semaine":frDate(R.P.date)}</span></div><div class="typ">${TYPELAB[R.type]}${R.P.test?' <span class="tpill">tests</span>':""}${R.P.wo?' <span class="mpill" title="Semaine modifiée à la main">modifiée</span>':""}</div>${addDays(R.P.date,6)<todayISO()?`<span class="bw-bil" data-bil="${R.P.date}" role="button" tabindex="0">${ALT("Bilan","Report")}</span>`:""}${R.P.label&&R.P.label.startsWith("S-")?`<div class="km">${esc(R.P.label.split(" : ")[0])}</div>`:""}${(()=>{const D=R.P.date<=todayISO()&&DONE?DONE[R.P.date]:null;if(!D)return `<div class="ld"><b>${hm(tot)}</b> · ${A.tss} TSS</div>`;const dt=["swim","bike","run","renfo","other"].reduce((a,k)=>a+(D[k]?D[k][0]:0),0),r=tot>0?dt/tot:1,c=r>=.9?"ok":r>=.6?"warn":"bad";return `<div class="ld ldd" title="${ALT("réalisé / prévu","done / planned")}"><b class="${c}">${hm(dt)}</b> / ${hm(tot)}${D.tss!=null?` · <b class="${c}">${Math.round(D.tss)}</b> / ${A.tss} TSS`:` · ${A.tss} TSS`}</div>`})()}<div class="bvol">${bvRows(R,A)}</div>${R.guards.length?'<div class="km" style="color:var(--bad)">garde-fou à vérifier</div>':""}</button>`}).join("");
+    return `<button type="button" class="bw${R.P.test?" tw":""}${R.P.date===mondayOf(todayISO())?" now":""}${addDays(R.P.date,6)<todayISO()?" past":""}" data-sel="${k}" aria-pressed="${k===SEL}" style="--wt:${wtCol(R.type)}"><div class="t1">S${k+1}<span>${R.P.date===mondayOf(todayISO())?"cette semaine":frDate(R.P.date)}</span></div><div class="typ"><i class="wtd"></i>${TYPELAB[R.type]}${R.P.test?' <span class="tpill">tests</span>':""}${R.P.wo?' <span class="mpill" title="Semaine modifiée à la main">modifiée</span>':""}</div>${addDays(R.P.date,6)<todayISO()?`<span class="bw-bil" data-bil="${R.P.date}" role="button" tabindex="0">${ALT("Bilan","Report")}</span>`:""}${R.P.label&&R.P.label.startsWith("S-")?`<div class="km">${esc(R.P.label.split(" : ")[0])}</div>`:""}${(()=>{const D=R.P.date<=todayISO()&&DONE?DONE[R.P.date]:null;if(!D)return `<div class="ld"><b>${hm(tot)}</b> · ${A.tss} TSS</div>`;const dt=["swim","bike","run","renfo","other"].reduce((a,k)=>a+(D[k]?D[k][0]:0),0),r=tot>0?dt/tot:1,c=r>=.9?"ok":r>=.6?"warn":"bad";return `<div class="ld ldd" title="${ALT("réalisé / prévu","done / planned")}"><b class="${c}">${hm(dt)}</b> / ${hm(tot)}${D.tss!=null?` · <b class="${c}">${Math.round(D.tss)}</b> / ${A.tss} TSS`:` · ${A.tss} TSS`}</div>`})()}<div class="bvol">${bvRows(R,A)}</div>${R.guards.length?'<div class="km" style="color:var(--bad)">garde-fou à vérifier</div>':""}</button>`}).join("");
   const n=Rs.length,pad=22,step=Math.max(34,Math.min(70,900/n)),W=Math.max(320,pad*2+n*step),H=140,bw=step*.62,mx=Math.max(...Rs.map(R=>{const t=R.A.tot;return (t.swim+t.bike+t.run)/60}),1);
   const ctls=Rs.map(R=>R.ctl1),cmin=Math.min(...ctls,Rs[0].ctl0)-3,cmax=Math.max(...ctls,Rs[0].ctl0)+3;
   const x=k=>pad+k*step+(step-bw)/2, yc=v=>H-18-((v-cmin)/(cmax-cmin))*(H-40);
   let bars="",pts=[];
-  Rs.forEach((R,k)=>{const t=R.A.tot;let base=H-18;[["swim","var(--swim)"],["bike","var(--bike)"],["run","var(--run)"]].forEach(([kk,col])=>{const hh=(t[kk]/60/mx)*(H-40);bars+=`<rect x="${x(k).toFixed(1)}" y="${(base-hh).toFixed(1)}" width="${bw.toFixed(1)}" height="${hh.toFixed(1)}" fill="${col}" opacity="${k===SEL?1:.75}"/>`;base-=hh});
+  Rs.forEach((R,k)=>{bars+=`<rect x="${x(k).toFixed(1)}" y="${H-15}" width="${bw.toFixed(1)}" height="5" rx="2" fill="${wtCol(R.type)}"><title>${TYPELAB[R.type]||""}</title></rect>`;const t=R.A.tot;let base=H-18;[["swim","var(--swim)"],["bike","var(--bike)"],["run","var(--run)"]].forEach(([kk,col])=>{const hh=(t[kk]/60/mx)*(H-40);bars+=`<rect x="${x(k).toFixed(1)}" y="${(base-hh).toFixed(1)}" width="${bw.toFixed(1)}" height="${hh.toFixed(1)}" fill="${col}" opacity="${k===SEL?1:.75}"/>`;base-=hh});
     const isNow=R.P.date===mondayOf(todayISO());if(isNow)bars=`<rect x="${(x(k)-3).toFixed(1)}" y="14" width="${(bw+6).toFixed(1)}" height="${H-30}" rx="4" fill="var(--accent)" opacity=".08"/>`+bars;
     bars+=`<rect class="bhit" data-sel="${k}" x="${(x(k)-3).toFixed(1)}" y="0" width="${(bw+6).toFixed(1)}" height="${H}" fill="transparent" style="cursor:pointer"><title>S${k+1} · ${frDate(R.P.date)}</title></rect>`;
     bars+=`<text x="${(x(k)+bw/2).toFixed(1)}" y="${H-5}" text-anchor="middle" font-size="10" ${isNow?'font-weight="700" fill="var(--accent)"':'fill="var(--muted)"'}>S${k+1}</text>`;
@@ -2673,14 +2679,14 @@ function render(){
   showSel();if(typeof renderIntPrev==="function")renderIntPrev();
   $("blocWrap").hidden=Rs.length<2;
   if(Rs.length>1){const a=nextRaceA(Rs[0].P.date),nt=Rs.filter(R=>R.P.test).length;$("blocTitle").textContent=`Préparation · ${Rs.length} semaines du ${frDate(Rs[0].P.date)} au ${frDate(addDays(Rs[Rs.length-1].P.date,6))}${nt?` · ${nt} semaine${nt>1?"s":""} test`:""}`}
-  if(Rs.length>1){const bl=$("bloc"),sv=[...bl.querySelectorAll(".bcards,.bsvg")].map(e=>e.scrollLeft),key=Rs[0].P.date+"|"+Rs.length,fresh=window.__bkey!==key;window.__bkey=key;bl.innerHTML=blocHTML(Rs);
+  if(Rs.length>1){const bl=$("bloc"),sv=[...bl.querySelectorAll(".bcards,.bsvg")].map(e=>e.scrollLeft),key=Rs[0].P.date+"|"+Rs.length,fresh=window.__bkey!==key;window.__bkey=key;bl.innerHTML=blocHTML(Rs)+`<div class="wtleg">${[...new Set(Rs.map(R=>R.type))].map(t=>`<span style="--wt:${wtCol(t)}">${esc(TYPELAB[t]||t)}</span>`).join("")}</div>`;
     try{const nk=Rs.findIndex(R=>R.P.date===mondayOf(todayISO()));[...bl.querySelectorAll(".bcards,.bsvg")].forEach((sc,i)=>{
       if(!fresh){sc.scrollLeft=sv[i]||0;return}
       const el=sc.classList.contains("bcards")?sc.querySelector(".bw.now"):sc.querySelector('.bhit[data-sel="'+nk+'"]');
       if(!el||nk<0)return;const a=el.getBoundingClientRect(),b=sc.getBoundingClientRect();
       sc.scrollLeft=Math.max(0,a.left-b.left+sc.scrollLeft-(sc.clientWidth-a.width)/2)})}catch(e){}}
   $("ov").classList.toggle("past",addDays(R.P.date,6)<todayISO());
-  $("ovTitle").textContent=`Vue d'ensemble · ${R.P.date===mondayOf(todayISO())?"cette semaine ("+frDate(R.P.date)+")":"semaine du "+frDate(R.P.date)}${Rs.length>1?` (S${SEL+1})`:""} · ${TYPELAB[R.type]}`;
+  $("ovTitle").innerHTML=`Vue d'ensemble · ${R.P.date===mondayOf(todayISO())?"cette semaine ("+frDate(R.P.date)+")":"semaine du "+frDate(R.P.date)}${Rs.length>1?` (S${SEL+1})`:""} <span class="wtp" style="--wt:${wtCol(R.type)}">${esc(TYPELAB[R.type]||"")}</span>`;$("ov").style.setProperty("--wt",wtCol(R.type));
   window.__all=Rs;
   try{icuSyncDone()}catch(e){}
   window.__last=R;save();
@@ -4380,7 +4386,7 @@ document.addEventListener("click",e=>{const nv=e.target.closest(".mainnav button
 setView(VIEWM);
 
 /* ===== Vue saison : toutes les courses et le type de chaque semaine ===== */
-const SEAS_C={base:"#9aa3ad",cons:"#5b8def",charge:"#f08a00",allegee:"#7fc8a9",affut:"#8a5bd0",courseA:"#e5484d",courseB:"#f0a040",recup:"#b9dccb",saison:"#c9b458"};
+const SEAS_C={base:"#9aa3ad",cons:"#5b8def",charge:"#d6336c",allegee:"#7fc8a9",affut:"#8a5bd0",courseA:"#e5484d",courseB:"#f0a040",recup:"#b9dccb",saison:"#c9b458"};
 function seasonHTML(compact){
   const td=todayISO(),mon=mondayOf(td),rs=(RACES||[]).filter(r=>r.d).slice().sort((a,b)=>a.d.localeCompare(b.d)),fut=rs.filter(r=>r.d>=addDays(mon,-28));
   const start=addDays(mondayOf(td.slice(0,8)+"01"),0),lastR=fut.length?mondayOf(fut[fut.length-1].d):mon;let end=addDays(lastR,21);if(end<addDays(mon,7*26))end=addDays(mon,7*26);
