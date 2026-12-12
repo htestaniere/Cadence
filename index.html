@@ -187,7 +187,7 @@ html[lang="en"] .ovd.dnow h3 .dn em::after{content:" · today"}
 .edrow{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}.edrow .ede{font-weight:600}.edrow .edr{color:var(--muted)}
 .nm{display:inline-flex;align-items:center;gap:4px}.nm input{text-align:center;padding:5px 2px}.nmw{display:inline-flex;align-items:center;gap:6px}.nmw small{color:var(--muted)}
 .hmc{display:inline-flex;align-items:center;gap:4px;flex-wrap:wrap}.hmc small{color:var(--muted);margin-right:6px}.hmc .hm-h{width:46px}.hmc .hm-m{width:52px}.hmc input{text-align:center}.hmc.dis{opacity:.55}.stp{width:30px;height:30px;border-radius:8px;border:1px solid var(--line);background:var(--panel);color:var(--ink);font-size:17px;line-height:1;padding:0;cursor:pointer;font-weight:700}.stp:hover{border-color:var(--accent);color:var(--accent)}
-.seg{display:flex;gap:4px;flex-wrap:wrap}.tile .dnl{color:var(--ink);margin-top:2px}.tile .dnl b{color:var(--bike)}
+.seg{display:flex;gap:4px;flex-wrap:wrap}.ldd b.ok{color:var(--bike)}.ldd b.warn{color:#e0a100}.ldd b.bad{color:#e5484d}.tile .dnl{color:var(--ink);margin-top:2px}.tile .dnl b{color:var(--bike)}
 .season{margin:0 0 14px}.season>summary{cursor:pointer;list-style:none;display:flex;align-items:center;gap:8px}.season>summary::-webkit-details-marker{display:none}.season>summary::after{content:"▾";color:var(--muted);font-size:13px}.season:not([open])>summary::after{content:"▸"}
 .season .sz{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin-top:8px}
 .sz-sc{overflow-x:auto;padding-bottom:4px;-webkit-overflow-scrolling:touch}.sz-m{position:relative;height:16px;font-size:11px;color:var(--muted);text-transform:capitalize;font-weight:700}.sz-m span{position:absolute;top:0;border-left:1px solid var(--line);padding-left:4px}
@@ -2566,8 +2566,8 @@ async function icuSyncDone(){
   const past=(window.__all||[]).filter(R=>R.P.date<=todayISO()).map(R=>R.P.date).sort(),pk=past.join(",");
   if(DONE_BUSY||!icuKey()||!past.length||(pk===DONE_K&&Date.now()-DONE_T<10*60*1000))return;DONE_BUSY=true;DONE_K=pk;
   try{const a=await icuCall(`/activities?oldest=${past[0]}&newest=${addDays(past[past.length-1],6)}`,{method:"GET"});
-    if(Array.isArray(a)){const nd={...DONE};past.forEach(d=>nd[d]={swim:[0,0],bike:[0,0],run:[0,0],renfo:[0,0],other:[0,0],t:Date.now()});
-      a.forEach(x=>{if(!x||!(x.moving_time>0)||!x.start_date_local)return;const d=mondayOf(String(x.start_date_local).slice(0,10)),k=ICU_SPORT(x.type);if(nd[d]&&nd[d][k]){nd[d][k][0]+=x.moving_time/60;nd[d][k][1]+=(x.distance||0)/1000}});
+    if(Array.isArray(a)){const nd={...DONE};past.forEach(d=>nd[d]={swim:[0,0],bike:[0,0],run:[0,0],renfo:[0,0],other:[0,0],tss:0,t:Date.now()});
+      a.forEach(x=>{if(!x||!(x.moving_time>0)||!x.start_date_local)return;const d=mondayOf(String(x.start_date_local).slice(0,10)),k=ICU_SPORT(x.type);if(nd[d]&&nd[d][k]){nd[d][k][0]+=x.moving_time/60;nd[d][k][1]+=(x.distance||0)/1000;nd[d].tss+=+x.icu_training_load||0}});
       DONE=nd;try{localStorage.setItem("gen-done",JSON.stringify(nd))}catch(e){}DONE_T=Date.now();DONE_BUSY=false;render();return}
     DONE_T=Date.now()}catch(e){DONE_T=Date.now()-5*60*1000}
   DONE_BUSY=false}
@@ -2590,7 +2590,7 @@ const eduHTML=()=>`<details class="edu"><summary>${ALT("Suggestions d'éducatifs
 const ovdCls=(R,i)=>{const d=addDays(R.P.date,i),t=todayISO();return d<t?" dpast":d===t?" dnow":""};
 function blocHTML(Rs){
   const cards=Rs.map((R,k)=>{const A=R.A,tot=A.tot.swim+A.tot.bike+A.tot.run+A.tot.renfo;
-    return `<button type="button" class="bw${R.P.test?" tw":""}${R.P.date===mondayOf(todayISO())?" now":""}${addDays(R.P.date,6)<todayISO()?" past":""}" data-sel="${k}" aria-pressed="${k===SEL}"><div class="t1">S${k+1}<span>${R.P.date===mondayOf(todayISO())?"cette semaine":frDate(R.P.date)}</span></div><div class="typ">${TYPELAB[R.type]}${R.P.test?' <span class="tpill">tests</span>':""}${R.P.wo?' <span class="mpill" title="Semaine modifiée à la main">modifiée</span>':""}</div>${addDays(R.P.date,6)<todayISO()?`<span class="bw-bil" data-bil="${R.P.date}" role="button" tabindex="0">${ALT("Bilan","Report")}</span>`:""}${R.P.label&&R.P.label.startsWith("S-")?`<div class="km">${esc(R.P.label.split(" : ")[0])}</div>`:""}<div class="ld"><b>${hm(tot)}</b> · ${A.tss} TSS</div><div class="bvol">${bvRows(R,A)}</div>${R.guards.length?'<div class="km" style="color:var(--bad)">garde-fou à vérifier</div>':""}</button>`}).join("");
+    return `<button type="button" class="bw${R.P.test?" tw":""}${R.P.date===mondayOf(todayISO())?" now":""}${addDays(R.P.date,6)<todayISO()?" past":""}" data-sel="${k}" aria-pressed="${k===SEL}"><div class="t1">S${k+1}<span>${R.P.date===mondayOf(todayISO())?"cette semaine":frDate(R.P.date)}</span></div><div class="typ">${TYPELAB[R.type]}${R.P.test?' <span class="tpill">tests</span>':""}${R.P.wo?' <span class="mpill" title="Semaine modifiée à la main">modifiée</span>':""}</div>${addDays(R.P.date,6)<todayISO()?`<span class="bw-bil" data-bil="${R.P.date}" role="button" tabindex="0">${ALT("Bilan","Report")}</span>`:""}${R.P.label&&R.P.label.startsWith("S-")?`<div class="km">${esc(R.P.label.split(" : ")[0])}</div>`:""}${(()=>{const D=R.P.date<=todayISO()&&DONE?DONE[R.P.date]:null;if(!D)return `<div class="ld"><b>${hm(tot)}</b> · ${A.tss} TSS</div>`;const dt=["swim","bike","run","renfo","other"].reduce((a,k)=>a+(D[k]?D[k][0]:0),0),r=tot>0?dt/tot:1,c=r>=.9?"ok":r>=.6?"warn":"bad";return `<div class="ld ldd" title="${ALT("réalisé / prévu","done / planned")}"><b class="${c}">${hm(dt)}</b> / ${hm(tot)}${D.tss!=null?` · <b class="${c}">${Math.round(D.tss)}</b> / ${A.tss} TSS`:` · ${A.tss} TSS`}</div>`})()}<div class="bvol">${bvRows(R,A)}</div>${R.guards.length?'<div class="km" style="color:var(--bad)">garde-fou à vérifier</div>':""}</button>`}).join("");
   const n=Rs.length,pad=22,step=Math.max(34,Math.min(70,900/n)),W=Math.max(320,pad*2+n*step),H=140,bw=step*.62,mx=Math.max(...Rs.map(R=>{const t=R.A.tot;return (t.swim+t.bike+t.run)/60}),1);
   const ctls=Rs.map(R=>R.ctl1),cmin=Math.min(...ctls,Rs[0].ctl0)-3,cmax=Math.max(...ctls,Rs[0].ctl0)+3;
   const x=k=>pad+k*step+(step-bw)/2, yc=v=>H-18-((v-cmin)/(cmax-cmin))*(H-40);
@@ -3783,7 +3783,7 @@ async function icuBilan(date){
   plan.forEach(p=>{if(S[p.k])S[p.k].pl+=p.min});
   let tss=0,z12=0,zt=0;
   acts.forEach(c=>{if(S[c.k]){S[c.k].dn+=c.min;S[c.k].n++;S[c.k].km+=(c.a.distance||0)/1000}tss+=c.a.icu_training_load||0;if(c.k!=="renfo"&&c.k!=="other"){const [a,b]=bilZ(c.a);z12+=a;zt+=b}});
-  try{if(addDays(date,6)<t0){DONE[date]={...(DONE[date]||{}),swim:[S.swim.dn,S.swim.km],bike:[S.bike.dn,S.bike.km],run:[S.run.dn,S.run.km],renfo:[S.renfo.dn,0]};localStorage.setItem("gen-done",JSON.stringify(DONE))}}catch(e){}
+  try{if(addDays(date,6)<t0){DONE[date]={...(DONE[date]||{}),swim:[S.swim.dn,S.swim.km],bike:[S.bike.dn,S.bike.km],run:[S.run.dn,S.run.km],renfo:[S.renfo.dn,0],tss};localStorage.setItem("gen-done",JSON.stringify(DONE))}}catch(e){}
   const plTot=sp.reduce((a,k)=>a+S[k].pl,0),dnTot=sp.reduce((a,k)=>a+S[k].dn,0);
   const due=plan.filter(p=>p.st!=="later"&&p.st!=="today"),nOk=due.filter(p=>p.act).length,nMiss=due.filter(p=>p.st==="miss").length;
   const pz=zt>600?Math.round(100*z12/zt):null,allDue=due.length===plan.length;
