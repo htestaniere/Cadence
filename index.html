@@ -190,6 +190,7 @@ html[lang="en"] .ovd.dnow h3 .dn em::after{content:" · today"}
 .cust{display:flex;gap:5px;align-items:center;flex-wrap:wrap;font-size:13px}.cust small{color:var(--muted)}.cust input,.cust select,.cus-h input,.cus-h select{padding:5px 6px;border-radius:7px;border:1px solid var(--line);background:var(--panel);color:var(--ink);font:inherit}
 #dlg .cust select,#dlg .cust input,#dlg .cus-h select,#dlg .cus-h input[type=number]{width:auto!important;flex:0 0 auto;min-width:0}#dlg .cust select{max-width:110px}#dlg .cus-h select{max-width:170px}#dlg .cu-tpl{flex-direction:row!important;align-items:center}#dlg .cu-tpl input{width:auto!important;flex:0 0 auto}.cus-t{min-width:74px;color:var(--accent);font-size:13px}.cus-x{padding:3px 8px!important;font-size:12px}.cu-add{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0}.cu-tpl{font-size:13px;gap:8px}
 .adi.adnew b{font-size:15px}.adtx{font-style:normal;margin-left:auto;padding:0 6px;color:var(--muted);cursor:pointer}.adtx:hover{color:#e5484d}
+.swgear{border:1px solid var(--line);border-radius:10px;padding:8px 10px;margin:4px 0;display:flex;flex-wrap:wrap;gap:6px 14px}.swgear legend{font-size:12px;font-weight:700;color:var(--muted);padding:0 4px}.swgear legend small{font-weight:400}.swgear label{width:auto!important;flex:0 0 auto!important;justify-content:flex-start!important;display:flex!important;flex-direction:row!important;align-items:center;gap:6px;font-size:14px;margin:0!important}.swgear input{width:auto!important}
 .stp{width:30px;height:30px;border-radius:8px;border:1px solid var(--line);background:var(--panel);color:var(--ink);font-size:17px;line-height:1;padding:0;cursor:pointer;font-weight:700}.stp:hover{border-color:var(--accent);color:var(--accent)}
 .seg{display:flex;gap:4px;flex-wrap:wrap}
 .bw{border-top:5px solid var(--wt,transparent)!important;background:linear-gradient(to bottom,color-mix(in srgb,var(--wt,transparent) 14%,transparent),transparent 70px)}
@@ -971,6 +972,7 @@ body.locked #updBtn{opacity:.4;cursor:not-allowed}
       <label for="seuil" data-sp="run">Seuil course <span class="u">min/km</span><input type="text" id="seuil" value="5:10"></label>
       <label for="ftp" data-sp="bike">FTP extérieur <span class="u">W</span><input type="number" id="ftp" value="220"></label>
       <label for="css" data-sp="swim">CSS <span class="u">/100 m</span><input type="text" id="css" value="2:00"></label>
+      <fieldset class="swgear" data-sp="swim"><legend>Matériel de natation <small>utilisé dans les séances</small></legend><label><input type="checkbox" value="pull"> Pull-buoy</label><label><input type="checkbox" value="plaq"> Plaquettes</label><label><input type="checkbox" value="tuba"> Tuba frontal</label><label><input type="checkbox" value="palmes"> Palmes</label></fieldset>
       <details class="vadv" id="valAdv">
         <summary>Réglages avancés <small>facultatif</small></summary>
         <p class="hint">Pour affiner les calculs. Si tu hésites, laisse les valeurs par défaut.</p>
@@ -1572,7 +1574,7 @@ function bankPool(k,s,type,okLong){const B=(k==="run"&&SPORT==="trail")?BANKT:BA
 /* ---------- génération ---------- */
 const LB=()=>Math.min(360,+$("longBike").value||999), LR=()=>Math.min(999,+$("longRun").value||999);
 function build(P){
-  const c=ctx(), type=P.type, bw=P.bw, KM=P.km, kmMin=kmMinutesOf(KM,c);
+  const c=ctx(), type=P.type, bw=P.bw, KM=P.km, kmMin=kmMinutesOf(KM,c);c.wk=P.date;
   const rest=-1, nRenfo=Math.max(0,Math.min(3,+$("renfo").value||0));
   const vol=(kmMin.swim+kmMin.bike+kmMin.run+(FIXED[type]?0:nRenfo*RM()))/60;
   const cap=KM.run||0.001, last=P.last||0;
@@ -2122,6 +2124,65 @@ const IV={
 /* natation : le contenu de la séance suit la distance correspondant à sa durée */
 const r100=x=>Math.max(100,Math.round(x/100)*100);
 const kmS=x=>String(+(x/1000).toFixed(2))+"km";
+/* ===== natation : matériel et séances plus variées ===== */
+const swGear=()=>{try{return JSON.parse(localStorage.getItem("gen-swgear")||"[]")}catch(e){return []}};
+function swHash(s){let h=2166136261;for(const ch of String(s)){h^=ch.charCodeAt(0);h=Math.imul(h,16777619)}return h>>>0}
+function swimSpice(code,R,wu,c,r,cl){
+  const G=swGear(),has=g=>G.includes(g),seed=swHash(code+"|"+Math.round(R)+"|"+(c.wk||"")),pk=(a,o)=>a.length?a[(seed>>>(o||0))%a.length]:null;
+  const sw=r.sw,sw1=r.sw1,out={wu:null,pre:null,post:null};
+  /* échauffement varié */
+  const W=[
+    ()=>`Warmup\n- Press lap ${kmS(wu-200)} ${sw(15,20)} intensity=warmup\n- Dos 0.1km ${sw(18,24)}\n- ${has("palmes")?"Palmes · battements":"Battements"} 0.1km ${sw(20,30)}\n`,
+    ()=>`Warmup\n- Press lap ${kmS(wu-100)} ${sw(15,20)} intensity=warmup\n- ${has("tuba")?"Tuba · nage complète":"Nage ample"} 0.1km ${sw(15,20)}\n`,
+    ()=>`Warmup\n- Press lap ${kmS(wu/2)} ${sw(15,20)} intensity=warmup\n- ${has("pull")?"Pull":"Nage"} ${kmS(wu/4)} ${sw(12,16)}\n- 4 nages ${kmS(wu/4)} ${sw(18,24)}\n`,
+    ()=>null];
+  out.wu=pk(W,3)();
+  if(R<200)return out;
+  /* pré-série technique */
+  let P=R>=300?Math.min(400,Math.max(200,Math.round(R*.4/100)*100)):0;
+  if(P){const k=P/50,D=[
+      {t:`Technique ${k}x\n- Rattrapé 0.025km ${sw(15,20)}\n- Nage 0.025km ${sw(8,12)}\n- 15s`,l:`${k} × 50 m rattrapé / nage`},
+      {t:`Technique ${k}x\n- Poings fermés 0.025km ${sw(15,20)}\n- Nage 0.025km ${sw(8,12)}\n- 15s`,l:`${k} × 50 m poings fermés / nage`},
+      {t:`Technique ${k}x\n- ${has("palmes")?"Palmes · ":""}6 battements sur le côté, 3 mouvements 0.05km ${sw(15,20)}\n- 15s`,l:`${k} × 50 m « 6-3 »${has("palmes")?" avec palmes":""}`},
+      {t:`Technique ${k}x\n- Godille 0.025km ${sw(20,30)}\n- Nage 0.025km ${sw(8,12)}\n- 15s`,l:`${k} × 50 m godille / nage`},
+      {t:`Technique ${k}x\n- Compter ses mouvements 0.05km ${sw(8,12)}\n- 15s`,l:`${k} × 50 m en comptant ses mouvements (1 de moins à chaque 50)`},
+      {t:`Technique ${k}x\n- Dos 0.025km ${sw(15,20)}\n- Crawl 0.025km ${sw(8,12)}\n- 10s`,l:`${k} × 50 m dos / crawl`},
+      ...(has("tuba")?[{t:`Tuba ${k}x\n- Tuba · bras seuls, rotation des épaules 0.05km ${sw(12,16)}\n- 15s`,l:`${k} × 50 m tuba, bras seuls`},{t:`Tuba ${k}x\n- Tuba · un bras 0.025km ${sw(15,20)}\n- Tuba · nage complète 0.025km ${sw(8,12)}\n- 15s`,l:`${k} × 50 m tuba, un bras / nage`}]:[]),
+      ...(has("palmes")?[{t:`Palmes ${k}x\n- Palmes · battements sur le dos 0.025km ${sw(15,20)}\n- Palmes · nage 0.025km ${sw(4,8)}\n- 15s`,l:`${k} × 50 m palmes, dos / nage`}]:[])];
+    const d=pk(D,7);out.pre={txt:d.t,d:P,l:d.l}}
+  /* bloc matériel / fun après la série */
+  let Q=r100(R-P);if(Q<200){out.pre&&(out.pre.d+=0);return out}
+  const k1=Math.max(1,Math.floor(Q/100)),k2=Math.max(1,Math.floor(Q/200)),k5=Math.max(2,Math.floor(Q/50)),gq=[],nq=[
+    {t:`Descendants ${k1}x\n- 0.1km ${sw(8,2)}\n- 15s`,l:`${k1} × 100 m descendants`,d:k1*100},
+    {t:`Fartlek ${k1}x\n- Vite 0.025km ${sw1(-6)}\n- Souple 0.075km ${sw(10,14)}\n- 10s`,l:`${k1} × 100 m (25 vite + 75 souple)`,d:k1*100},
+    ...(Q>=400?[{t:`Négatif ${k2}x\n- 0.1km ${sw(8,10)}\n- 0.1km ${sw(3,5)}\n- 20s`,l:`${k2} × 200 m en négatif`,d:k2*200},
+    {t:`Respiration ${k2}x\n- Tous les 3 temps 0.1km ${sw(6,9)}\n- Tous les 5 temps 0.1km ${sw(8,11)}\n- 15s`,l:`${k2} × 200 m respiration 3 puis 5 temps`,d:k2*200},
+    {t:`Échelle\n- 0.05km ${sw(4,6)}\n- 10s\n- 0.1km ${sw(5,7)}\n- 15s\n- 0.15km ${sw(6,8)}\n- 20s\n- ${kmS(Q-300)} ${sw(6,9)}`,l:`échelle 50-100-150-${Q-300} m`,d:Q}]:[])];
+  if(has("pull")&&has("plaq"))gq.push({t:`Pull plaquettes ${k1}x\n- Pull + plaquettes 0.1km ${sw(5,8)}\n- 15s`,l:`${k1} × 100 m pull + plaquettes`,d:k1*100},{t:`Pull plaquettes ${k2}x\n- Pull + plaquettes, respiration 5 temps 0.2km ${sw(6,9)}\n- 20s`,l:`${k2} × 200 m pull + plaquettes, respiration 5 temps`,d:k2*200});
+  else if(has("pull"))gq.push({t:`Pull ${k1}x\n- Pull 0.1km ${sw(6,9)}\n- 15s`,l:`${k1} × 100 m pull`,d:k1*100});
+  else if(has("plaq"))gq.push({t:`Plaquettes ${k1}x\n- Plaquettes, allonge 0.1km ${sw(6,9)}\n- 15s`,l:`${k1} × 100 m plaquettes`,d:k1*100});
+  if(has("palmes"))gq.push({t:`Palmes ${k5}x\n- Palmes · vite 0.025km ${sw1(-12)}\n- Palmes · souple 0.025km ${sw(15,20)}\n- 15s`,l:`${k5} × 50 m palmes (25 vite / 25 souple)`,d:k5*50},{t:`Palmes ${k1}x\n- Palmes · battements 0.05km ${sw(10,15)}\n- Palmes · nage 0.05km ${sw(2,4)}\n- 15s`,l:`${k1} × 100 m palmes : 50 battements + 50 nage`,d:k1*100});
+  if(has("tuba"))gq.push({t:`Tuba ${k1}x\n- Tuba · nage complète, tête fixe 0.1km ${sw(6,9)}\n- 15s`,l:`${k1} × 100 m au tuba`,d:k1*100});
+  if(has("tuba")&&has("pull"))gq.push({t:`Tuba pull ${k2}x\n- Tuba + pull 0.2km ${sw(7,10)}\n- 20s`,l:`${k2} × 200 m tuba + pull`,d:k2*200});
+  const pool=gq.length&&(seed>>>11)%3!==0?gq:nq.concat(gq),d=pk(pool,13);
+  const dd=(d.t.match(/(\d+(?:\.\d+)?)km/g)||[]).length?null:null;out.post={txt:d.t,d:d.d,l:d.l};return out}
+
+/* série principale : même travail, présenté autrement selon la semaine */
+function swimMainVary(code,main,used,c,r){
+  const m=main.match(/^([^\n]+?) (\d+)x\n- ((?:[^\n]*? )?)(\d+(?:\.\d+)?)km ([^\n]*?)\n- (\d+(?:m\d*|s))$/);if(!m)return null;
+  const [,nm,ks,pre,km,pace,rest]=m,k=+ks,D=Math.round(+km*1000);if(k<6||D>300||/sprint|vite|éducatif/i.test(nm+pre))return null;
+  const G=swGear(),seed=swHash("mv|"+code+"|"+k+"|"+(c.wk||"")),v=seed%5;if(v===4)return null;
+  const p0=(pace.match(/(\d+):(\d+)/)||[]),base=p0.length?(+p0[1]*60+ +p0[2])-c.css:2,P=d=>r.sw1(Math.round(base+d)),g=k%4===0?4:k%3===0?3:k%5===0?5:0;if(!g)return null;
+  const n=k/g,dk=kmS(D),blocks=[];let lab="";
+  for(let i=0;i<n;i++){const L=[];
+    if(v===0){for(let j=0;j<g;j++)L.push(`- ${pre}${dk} ${P(3-Math.round(5*j/(g-1)))}`,`- ${j<g-1?rest:"30s"}`);lab=ALT(`en ${n} séries de ${g} descendantes`,`as ${n} descending sets of ${g}`)}
+    else if(v===1){for(let j=0;j<g;j++)L.push(`- ${j===g-1?"Plus vite · ":""}${pre}${dk} ${j===g-1?P(-3):P(0)}`,`- ${rest}`);lab=ALT(`en ${n} séries de ${g}, la dernière plus vite`,`as ${n} sets of ${g}, last one faster`)}
+    else if(v===2){const alt=G.includes("pull")&&G.includes("plaq")?"Pull + plaquettes":G.includes("palmes")?"Palmes · plus vite":"Dos";for(let j=0;j<g;j++)L.push(`- ${j%2?alt+" ":pre}${dk} ${j%2?P(alt==="Dos"?12:alt.startsWith("Palmes")?-6:2):P(0)}`,`- ${rest}`);lab=ALT(`en ${n} séries de ${g}, 1 sur 2 ${alt.toLowerCase()}`,`as ${n} sets of ${g}, every other one ${alt.toLowerCase()}`)}
+    else{const dd=[3,0,-2,0,3];for(let j=0;j<g;j++)L.push(`- ${pre}${dk} ${P(i%2?-1:1)}`,`- ${rest}`);lab=ALT(`en ${n} séries de ${g}, alternées un peu plus lent / un peu plus vite`,`as ${n} sets of ${g}, alternating slightly slower / faster`)}
+    if(L.length&&i<n-1)L[L.length-1]="- 1m";else if(L.length)L.pop();
+    blocks.push(`${/^main set$/i.test(nm)?ALT("Série","Set"):nm} ${i+1}\n${L.join("\n")}`)}
+  return {txt:blocks.join("\n\n"),lab}}
+
 function swimPlan(code,min,c){
   const r=ivCtx(c), T=r100(swimKm(min,c)*1000);
   const fm=x=>(x/1000).toLocaleString(LOC(),{maximumFractionDigits:2})+" km";
@@ -2130,7 +2191,7 @@ function swimPlan(code,min,c){
     const main=Math.max(100,T-300);
     return {n:`${code==="N5"?"Nage continue":"Nage souple, technique"} · ${fm(T)}`,txt:`Warmup\n- Press lap 0.2km ${r.sw(15,20)} intensity=warmup\n\n- ${kmS(main)} ${r.sw(a[0],a[1])}\n\nCooldown\n- Press lap 0.1km ${r.sw(15,20)} intensity=cooldown`,d:main+300};
   }
-  const wu=T>=3500?600:400, cd=200, Mb=Math.max(400,T-wu-cd);
+  const wu=T>=3500?600:400, cd=200, TR=T-wu-cd>=900?200:0, Mb=Math.max(400,T-wu-cd-TR);
   const WU=`Warmup\n- Press lap ${kmS(wu)} ${r.sw(15,20)} intensity=warmup\n`, CD=r.SCD;
   const cl=(x,a,b)=>Math.max(a,Math.min(b,x));
   let main="",n="",used=0;
@@ -2177,11 +2238,13 @@ function swimPlan(code,min,c){
     case "N38":{const k=cl(Math.round(Mb*.8/200),6,14);main=`CSS ${k}x\n- 0.2km ${r.sw1(0)}\n- 15s`;used=k*200;n=`${k} × 200 m au CSS, récup 15 s`;break}
     case "N12":{const k=cl(Math.round(Mb/100),10,30);main=`Main Set ${k}x\n- 0.1km ${r.sw(8,5)}\n- 10s`;used=k*100;n=`${k} × 100 m, récup 10 s`;break}
   }
-  const rest=Mb-used;
-  if(rest>=200) main+=`\n\nEndurance\n- ${kmS(r100(rest))} ${r.sw(6,9)}`;
-  const tot=wu+cd+used+(rest>=200?r100(rest):0);
-  if(rest>=200) n+=` + ${r100(rest)} m souple`;
-  return {n:`${n} · ${fm(tot)}`,txt:`${WU}${main}${CD}`,d:tot};
+  {const MV=swimMainVary(code,main,used,c,r);if(MV){main=MV.txt;n+=" "+MV.lab}}
+  const rest=Mb+TR-used,SP=swimSpice(code,rest,wu,c,r,cl);let pre="",post="",xd=0,labs=[];
+  if(SP.pre){pre=SP.pre.txt+"\n\n";xd+=SP.pre.d;labs.push(SP.pre.l)}
+  if(SP.post){post=`\n\n- 30s\n\n${SP.post.txt}`;xd+=SP.post.d;labs.push(SP.post.l)}
+  else if(rest-xd>=200){post=`\n\nEndurance\n- ${kmS(r100(rest-xd))} ${r.sw(6,9)}`;xd+=r100(rest-xd);labs.push(`${r100(rest)} m souple`)}
+  const tot=wu+cd+used+xd;
+  return {n:`${n}${labs.length?" · "+labs.join(" · "):""} · ${fm(tot)}`,txt:`${SP.wu||WU}${pre}${main}${post}${CD}`,d:tot};
 }
 function swimLabels(week,c){week.forEach(d=>d.forEach(s=>{if(s.k==="swim"&&!s.item.ow&&/^N\d+$/.test(s.code)&&IV[s.code]){s.item={...s.item,n:swimPlan(s.code,s.min,c).n}}}))}
 /* home trainer : l'endurance continue est découpée en cycles variés */
@@ -4571,6 +4634,8 @@ document.addEventListener("click",e=>{if(e.target.closest("#szRaces")){const m=$
   const w=e.target.closest(".sz-w[data-sw]");if(!w)return;const p=(window.__all||[]).findIndex(R=>R.P.date===w.dataset.sw);
   if(p>=0){if(!$("dlg").closest(".dlgbg").hidden)dlgClose();setView("plan");const c=document.querySelector(`.bw[data-sel="${p}"]`);if(c)c.click();setTimeout(()=>{const o=$("ovTitle");if(o)o.scrollIntoView({block:"start",behavior:"smooth"})},80)}
   else gToast(ALT("Cette semaine n'est pas encore dans ton planning : génère la préparation jusqu'à ta course pour la voir en détail.","This week is not in your plan yet: generate the build-up to your race to see it in detail."))});
+document.addEventListener("change",e=>{const t=e.target;if(!t.closest||!t.closest(".swgear"))return;const v=[...document.querySelectorAll(".swgear input:checked")].map(x=>x.value);try{localStorage.setItem("gen-swgear",JSON.stringify(v))}catch(_){}LASTAUTO="";render();gToast(ALT("Séances de natation mises à jour avec ton matériel","Swim sessions updated with your equipment"))});
+document.querySelectorAll(".swgear input").forEach(x=>x.checked=swGear().includes(x.value));
 {const _r1=render;render=function(){const o=_r1.apply(this,arguments);try{renderSeason()}catch(e){console.error(e)}return o}}
 try{renderSeason()}catch(e){console.error(e)}
 
