@@ -1032,6 +1032,22 @@ aside#drawer>details:not(.dup){border-top:1px solid var(--line);padding-top:12px
 .hf-lv b{font-style:normal!important}
 /* colonnes de l'accueil : même hauteur */
 .hm-g.fit{align-items:stretch}.hm-g.fit>.hm-side>:last-child{flex:1 0 auto}#home .hf-lv b{font-style:normal!important}
+/* ajouter une séance */
+.adsp{width:100%}.adsp button{flex:1;min-height:44px}.adday{margin:-4px 0 0!important;font-size:14px}
+.edcu{display:flex;flex-wrap:wrap;gap:6px}.edcu button{min-height:38px;padding:5px 12px!important;font-size:13px!important}.edcu span{display:inline-flex;max-width:100%}.edcu span button:first-child{border-radius:999px 0 0 999px!important;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.edcu .edcx{border-radius:0 999px 999px 0!important;border-left:0!important;padding:5px 11px!important}
+/* ===== choix visuel d'une séance ===== */
+.adsp{display:grid!important;grid-template-columns:repeat(auto-fit,minmax(0,1fr));grid-auto-flow:column;gap:8px}.adsp button{min-height:52px!important;border-radius:14px!important;font-size:15px!important;padding:6px 2px!important;background:var(--panel2)!important;border:1.5px solid transparent!important;color:var(--k)!important}.adsp button[aria-pressed="true"]{background:var(--k)!important;color:#000!important}
+.edty{border:0!important;padding:0!important;gap:12px!important}.edty-h{font-size:14px!important;color:var(--muted)}
+.edty-c{display:grid!important;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px!important}.edty-c button{flex-direction:column;justify-content:center;gap:7px!important;padding:10px 3px!important;min-height:68px!important;border-radius:14px!important;background:var(--panel2)!important;border:1.5px solid transparent!important}.edty-c .zt{margin:0!important;font-size:15px!important;padding:5px 9px!important}.edty-c button small{line-height:1.15;text-align:center;white-space:normal}.edty-c button[aria-pressed="true"]{border-color:var(--volt)!important}.edty-c button[aria-pressed="true"] small{color:var(--ink)}
+.edsug{max-height:none!important;overflow:visible!important;display:flex;flex-direction:column;gap:10px}
+.scds{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.scd{display:flex;flex-direction:column;align-items:stretch;gap:7px;text-align:left;padding:10px!important;border-radius:14px!important;background:var(--panel2)!important;border:1.5px solid transparent!important;color:var(--ink)!important;min-width:0;min-height:0!important;cursor:pointer;white-space:normal!important}
+.scd:hover{border-color:#3a424e!important}.scd[aria-pressed="true"]{border-color:var(--volt)!important;background:color-mix(in srgb,var(--volt) 9%,var(--panel2))!important}
+.scd-c{display:block;height:46px}.scd-c svg{display:block;width:100%!important;height:46px!important;margin:0!important;border:0!important;background:none!important}
+.scd b{font-size:14px;font-weight:600;line-height:1.3;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}.scd small{display:flex;justify-content:space-between;margin-top:auto;font-size:13px;font-weight:500;color:var(--muted)}.scd em{font-style:normal;font-weight:700;color:var(--ink)}
+.scd-m{align-self:center;min-height:40px;padding:7px 18px!important}.scd-x>summary{font-size:14px;font-weight:600;font-family:var(--body);color:var(--muted);cursor:pointer;padding:6px 0}
+#rfL .scd{justify-content:center;min-height:76px!important;gap:3px}
+@media(max-width:560px){.edty-c button{justify-content:flex-start}.edty-c button small{font-size:11.5px}.scds{grid-template-columns:repeat(2,minmax(0,1fr))}.edty-c{gap:6px!important}.edty-c .zt{font-size:13px!important;padding:4px 7px!important}}
 </style>
 </head>
 <body>
@@ -3993,39 +4009,26 @@ function dlgCustomAdv(d,di,en,init){
 function adZt(k,code){try{const c=window.__last&&window.__last.c||ctx(),m={bike:75,run:50,swim:45}[k]||60;return ztHTML(zoneTag({k,code,min:m,item:CAT[code],isHT:false},c))}catch(e){return ""}}
 document.addEventListener("click",e=>{const b=e.target.closest("[data-hed],[data-hsw]");if(!b||!b.closest("#home"))return;if(typeof LOCKED!=="undefined"&&LOCKED){lockHint();return}const s=(window.__HS||[])[+(b.dataset.hed??b.dataset.hsw)];if(!s)return;
   if(b.dataset.hed!=null){if(s.man&&!IV[s.code]&&!s.cust){dlgAdd(b.dataset.w,s.adi,s.mi);return}dlgEdit(b.dataset.w,s)}else dlgSwap(b.dataset.w,s.vkey,s.k,s.code)});
-function dlgAdd(d,di,en){
-  {const E0=en!=null?(((WOVR[d]||{}).add||{})[di]||[])[en]:null;if(E0&&E0.cust){dlgCustom(d,di,en);return}}
-  const R=(window.__all||[]).find(R=>R.P.date===d),dayLab=DAYS[di]+" "+frDate(addDays(d,di));
-  const sports=[["swim",ALT("Natation","Swim")],["bike",ALT("Vélo","Bike")],["run",ALT("Course","Run")],["renfo",ALT("Renfo","Strength")]].filter(x=>x[0]==="renfo"||HAS(x[0]));
-  const nat=c=>{const m=/^([A-Z]+)(\d+)/.exec(c)||[0,c,0];return [m[1],+m[2]]};
-  const list=k=>Object.keys(CAT).filter(c=>CAT[c].s===k&&!/^(C|V)B[eq]$/.test(c)).sort((a,b)=>{const x=nat(a),y=nat(b);return x[0]<y[0]?-1:x[0]>y[0]?1:x[1]-y[1]});
-  dlgOpen(`<h3>${en!=null?ALT("Modifier la séance ajoutée","Edit the added session"):ALT("Ajouter une séance","Add a session")}</h3><p class="hint">${dayLab} · ${ALT("Elle s'ajoute au reste du jour, sans modifier le reste de la semaine.","It is added to the day, without changing the rest of the week.")}</p>
-   <label class="dl-row">${ALT("Sport","Sport")}<select id="adK">${sports.map(x=>`<option value="${x[0]}">${x[1]}</option>`).join("")}</select></label>
-   <label class="dl-row" style="align-items:stretch;flex-direction:column;gap:4px">${ALT("Séance","Session")}<input type="hidden" id="adC"><div class="adl" id="adL"></div></label>
-   <div class="dl-row">${ALT("Durée","Duration")}${hmCtl("adM",45,10,360)} <span class="hint" style="margin:0" id="adMh"></span></div>
-   <div class="dl-row" id="adHtRow" hidden>${ALT("Lieu","Where")}<div class="seg" id="adHt" style="flex:1 1 auto;max-width:300px"><button type="button" data-v="auto" aria-pressed="true">${ALT("Auto","Auto")}</button><button type="button" data-v="in" aria-pressed="false">${ALT("Intérieur","Indoor")}</button><button type="button" data-v="out" aria-pressed="false">${ALT("Extérieur","Outdoor")}</button></div></div>
-   <div class="dl-btns"><span style="flex:1"></span><button type="button" class="ghost" data-dclose>${ALT("Annuler","Cancel")}</button><button type="button" id="adOk">${en!=null?ALT("Enregistrer","Save"):ALT("Ajouter","Add")}</button></div>`);
-  let ht="auto";const setHt=v=>{ht=v;$("adHt").querySelectorAll("button").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.v===v)))};
-  const fill=()=>{const k=$("adK").value;$("adHtRow").hidden=k!=="bike";
-    if(k==="renfo"){$("adL").style.setProperty("--c","var(--renfo)");$("adL").innerHTML=RENFO.map((t,i)=>`<button type="button" class="adi" data-c="${i}"><span>${t}</span></button>`).join("");pick("0");$("adM").disabled=false;$("adM").value=20;$("adMh").textContent="";return}
-    const gs={};list(k).forEach(c=>{const g=addGroup(c);(gs[g]=gs[g]||[]).push(c)});
-    const ord=(ADD_ORDER[k]||[]).filter(g=>gs[g]).concat(Object.keys(gs).filter(g=>!(ADD_ORDER[k]||[]).includes(g)));
-    const TP=custTpls().map((t,i)=>[t,i]).filter(([t])=>t.k===k),cw=`<div class="adg">${ALT("Sur mesure","Custom")}</div><button type="button" class="adi adnew" data-c="NEW"><b>✏️</b><span>${ALT("Créer une séance sur mesure…","Create a custom session…")}</span></button>`+TP.map(([t,i])=>`<button type="button" class="adi" data-c="T:${i}"><b>★</b><span>${esc(t.name)}<em class="adtx" data-tdel="${i}" title="${ALT("Supprimer ce modèle","Delete this template")}">✕</em></span></button>`).join("");
-    $("adL").style.setProperty("--c","var(--"+k+")");$("adL").innerHTML=cw+ord.map(g=>`<div class="adg">${g}</div>`+gs[g].map(c=>`<button type="button" class="adi" data-c="${c}"><b>${c}</b><span>${adZt(k,c)}${CAT[c].n}${CAT[c].q?`<em>${ALT("qualité","hard")}</em>`:""}</span></button>`).join("")).join("");$("adM").dataset.fx="1";pick(ord.length?gs[ord[0]][0]:"");sync()};
-  const pick=v=>{$("adC").value=v;$("adL").querySelectorAll(".adi").forEach(b=>b.classList.toggle("on",b.dataset.c===String(v)))};
-  const sync=()=>{const k=$("adK").value;if(k==="renfo")return;const cv=$("adC").value;if(/^T:/.test(cv)){const t=custTpls()[+cv.slice(2)];if(t){$("adM").value=custMin(t,window.__last.c);$("adM").disabled=true;$("adMh").textContent=ALT("selon le modèle","from the template")}return}const it=CAT[cv];if(!it)return;
-    if(it.fixed){$("adM").value=it.fixed;$("adM").disabled=true;$("adMh").textContent=ALT("durée fixe","fixed")}
-    else{$("adM").disabled=false;$("adMh").textContent="";if(+$("adM").value<10||$("adM").dataset.fx==="1")$("adM").value=k==="bike"?60:45}
-    $("adM").dataset.fx=it.fixed?"1":"0"};
-  $("adHt").addEventListener("click",e=>{const b=e.target.closest("button");if(b)setHt(b.dataset.v)});$("adK").addEventListener("change",fill);$("adL").addEventListener("click",e=>{const td=e.target.closest("[data-tdel]");if(td){e.stopPropagation();const T=custTpls();T.splice(+td.dataset.tdel,1);custSaveTpls(T);fill();return}
-    const b=e.target.closest(".adi");if(!b)return;if(b.dataset.c==="NEW"){dlgClose();dlgCustom(d,di,en,{k:$("adK").value});return}pick(b.dataset.c);sync()});fill();
-  {const E=en!=null?(((WOVR[d]||{}).add||{})[di]||[])[en]:null;if(E){$("adK").value=E.k;fill();if(E.ht===true)setHt("in");else if(E.ht===false)setHt("out");if(E.k==="renfo"){pick(String(Math.max(0,RENFO.indexOf(E.txt))));$("adM").value=E.min}else{pick(E.code);$("adM").dataset.fx="0";sync();$("adM").value=E.min}const on=$("adL").querySelector(".adi.on");if(on)try{$("adL").scrollTop=on.offsetTop-60}catch(e){}}}
-  $("adOk").onclick=()=>{const k=$("adK").value;let o;
-    if(k==="renfo")o={k,min:Math.max(5,Math.min(120,Math.round(+$("adM").value)||20)),txt:RENFO[+$("adC").value]};
-    else if(/^T:/.test($("adC").value)){const t=custTpls()[+$("adC").value.slice(2)];if(!t)return;o={k,code:"Perso",cust:JSON.parse(JSON.stringify(t)),min:custMin(t,window.__last.c)};if(k==="bike"&&ht!=="auto")o.ht=ht==="in"}
-    else{const it=CAT[$("adC").value];if(!it)return;o={k,code:$("adC").value,min:it.fixed||Math.max(10,Math.min(360,Math.round(+$("adM").value)||45))};if(k==="bike"&&ht!=="auto")o.ht=ht==="in"}
-    const wo=WOVR[d]||{},ad={...(wo.add||{})},ls=[...(ad[di]||[])];if(en!=null&&ls[en])ls[en]=o;else ls.push(o);ad[di]=ls;setWo(d,{add:ad});dlgClose();
-    const i=(window.__all||[]).findIndex(R=>R.P.date===d);if(i>=0){SEL=i;OSEL=null}LASTAUTO="";render()}}
+/* ajouter une séance : même menu que « Modifier », avec le choix du sport en plus */
+function adSports(){return [["swim",ALT("Natation","Swim")],["bike",ALT("Vélo","Bike")],["run",ALT("Course","Run")],["renfo",ALT("Renfo","Strength")]].filter(x=>x[0]==="renfo"||HAS(x[0]))}
+function adHead(d,di,k){return `<h3>${ALT("Ajouter une séance","Add a session")}</h3><p class="hint adday">${DAYS[di]} ${frDate(addDays(d,di))}</p><div class="seg adsp" id="adSp">${adSports().map(([v,l])=>`<button type="button" data-k="${v}" aria-pressed="${v===k}" style="--k:var(--${v})">${l}</button>`).join("")}</div>`}
+function adPush(d,di,en,o){const wo=WOVR[d]||{},ad={...(wo.add||{})},ls=[...(ad[di]||[])];if(en!=null&&ls[en])ls[en]=o;else ls.push(o);ad[di]=ls;setWo(d,{add:ad});dlgClose();
+  const i=(window.__all||[]).findIndex(R=>R.P.date===d);if(i>=0){SEL=i;OSEL=null}LASTAUTO="";render();gToast(en!=null?ALT("Séance modifiée","Session updated"):ALT("Séance ajoutée","Session added"))}
+function adFresh(d,di,k){if(k==="renfo"){dlgRenfo(d,di);return}
+  const RW=(window.__all||[]).find(R=>R.P.date===d),c=(RW&&RW.c)||window.__last.c,L=Object.keys(CAT).filter(q=>CAT[q].s===k&&IV[q]&&!/^(C|V)B[eq]$|^T/.test(q)&&!CAT[q].ow),mn=k==="bike"?60:45,tg=q=>{try{return zoneTag({k,code:q,min:CAT[q].fixed||mn,item:CAT[q],isHT:true,day:di},c)}catch(e){return null}},
+    EFS=L.filter(q=>tg(q)==="EF"),q=EFS.find(q=>!CAT[q].fixed&&!/récup/i.test(CAT[q].n))||EFS[0]||L[0];
+  const s={k,code:q,item:CAT[q],q:!!CAT[q].q,min:CAT[q].fixed||(k==="bike"?60:45),day:di,adj:null,fresh:1};if(k==="bike"){try{s.isHT=!!supportOf(s,di)}catch(e){s.isHT=true}}
+  dlgEdit(d,s)}
+function dlgRenfo(d,di,en){const E=en!=null?(((WOVR[d]||{}).add||{})[di]||[])[en]:null;let t=E?Math.max(0,RENFO.indexOf(E.txt)):0;
+  dlgOpen(`${E?`<h3>${ALT("Modifier le renfo","Edit the strength session")}</h3><p class="hint">${DAYS[di]} ${frDate(addDays(d,di))}</p>`:adHead(d,di,"renfo")}
+   <div class="edty"><div class="edty-h">${ALT("Séance","Session")}</div><div class="scds" id="rfL">${RENFO.map((x,i)=>`<button type="button" class="scd" data-c="${i}" aria-pressed="${i===t}">${x.split(" + ").map(y=>{const m=y.match(/^(\S+)\s(.*)$/);return `<b>${m?m[2].charAt(0).toUpperCase()+m[2].slice(1):y}</b>`}).join("")}</button>`).join("")}</div></div>
+   <div class="edbk"><div class="edrow"><span>${ALT("Durée","Duration")}</span><span class="nmw">${hmCtl("rfM",E?E.min:20,5,120)}</span></div></div>
+   <div class="dl-btns edfoot"><button type="button" class="ghost" data-dclose>${ALT("Annuler","Cancel")}</button><button type="button" id="rfOk">${E?ALT("Appliquer","Apply"):ALT("Ajouter","Add")}</button></div>`);
+  $("dlg").onclick=e=>{const k=e.target.closest("#adSp button");if(k){if(k.dataset.k!=="renfo")adFresh(d,di,k.dataset.k);return}const b=e.target.closest("#rfL .scd");if(b){t=+b.dataset.c;$("rfL").querySelectorAll(".scd").forEach(x=>x.setAttribute("aria-pressed",String(x===b)))}};
+  $("rfOk").onclick=()=>adPush(d,di,en,{k:"renfo",min:Math.max(5,Math.min(120,Math.round(+$("rfM").value)||20)),txt:RENFO[t]})}
+function dlgAdd(d,di,en){if(en==null){const sp=adSports()[0][0];adFresh(d,di,HAS("bike")?"bike":sp);return}
+  const E=(((WOVR[d]||{}).add||{})[di]||[])[en];if(!E)return;if(E.k==="renfo"){dlgRenfo(d,di,en);return}if(E.cust){dlgCustom(d,di,en);return}
+  const R=(window.__all||[]).find(R=>R.P.date===d),s=R&&R.week.flat().find(s=>s.man&&s.adi===di&&s.mi===en);if(s)dlgEdit(d,s)}
 function delAdded(d,di,n){const wo=WOVR[d]||{},ad={...(wo.add||{})},l=[...(ad[di]||[])];l.splice(n,1);if(l.length)ad[di]=l;else delete ad[di];setWo(d,{add:Object.keys(ad).length?ad:undefined});LASTAUTO="";render()}
 /* ---------- « Autre séance » : choisir dans la liste (ou au hasard) ---------- */
 function dlgSwap(d,vkey,k,cur){
@@ -4054,9 +4057,9 @@ document.addEventListener("change",e=>{const t=e.target;if(t.classList&&(t.class
 function dlgOpen(html){$("dlg").oninput=$("dlg").onchange=$("dlg").onclick=null;$("dlg").innerHTML=html;hmInit($("dlg"));$("dlgBg").hidden=false;const f=$("dlg").querySelector("input,select,button");if(f)f.focus()}
 function dlgClose(){$("dlgBg").hidden=true}
 $("dlgBg").addEventListener("click",e=>{if(e.target.id==="dlgBg"||e.target.closest("[data-dclose]"))dlgClose()});
-function dlgEdit(d,s){
+function dlgEdit(d,s,ui){
   if(s.cust){dlgCustom(d,s.adi,s.mi);return}
-  const wo=WOVR[d]||{},AD=s.man?((wo.add||{})[s.adi]||[])[s.mi]:null,cur=s.draft?{}:s.man?(AD||{}):(wo.sess||{})[s.vkey]||{},RW=(window.__all||[]).find(R=>R.P.date===d),c=(RW&&RW.c)||window.__last.c,ad=cur.adj||{};
+  const wo=WOVR[d]||{},AD=s.man?((wo.add||{})[s.adi]||[])[s.mi]:null,cur=s.draft||s.fresh?{}:s.man?(AD||{}):(wo.sess||{})[s.vkey]||{},RW=(window.__all||[]).find(R=>R.P.date===d),c=(RW&&RW.c)||window.__last.c,ad=cur.adj||{};
   const sa=s.adj;s.adj=null;const base=IV[s.code]?ivText(s,c):null;s.adj=sa;
   const F=s.isHT?c.ftpht:c.ftp,secs=base?parseSteps(base,s.k,c,F):[];
   const blocks=secs.filter(x=>x.reps>1);
@@ -4066,9 +4069,9 @@ function dlgEdit(d,s){
   const stIsRest=st=>st.rest||st.ratio<.72;
   const stp=(id,step,lab)=>`<button type="button" class="stp" data-for="${id}" data-step="${step}" aria-label="${lab}">${step<0?"−":"+"}</button>`;
   const num=(id,min,max,st,val,w,al)=>`<span class="nm">${stp(id,-st,"−")}<input type="number" id="${id}" min="${min}" max="${max}" step="${st}" value="${val}" style="width:${w}px" inputmode="numeric"${al?` aria-label="${al}"`:""}>${stp(id,st,"+")}</span>`;
-  let h=`<div class="edh" style="--c:${COLORS[s.k]}"><span class="spb">${SPN[s.k]}</span><b>${s.code}</b><span class="edn">${esc(s.item.n)}</span></div>${s.draft?`<p class="edrep">${ALT("Remplace ","Replaces ")}${s.draft.code} · ${esc(s.draft.item.n)}. ${ALT("Touche « Appliquer » pour valider.","Tap “Apply” to confirm.")}</p>`:""}`;
-  const canTy=(s.vkey||s.man)&&!s.cust&&!s.brick&&!/^(C|V)B[eq]$/.test(s.code)&&s.k!=="renfo",z0=canTy?zoneTag(s,c,F):null;
-  if(canTy)h+=`<div class="edty"><div class="edty-h">${ALT("Type de séance","Session type")}</div><div class="edty-c" id="edTy">${["EF","SV1","SV2","VO2","AC"].map(z=>`<button type="button" class="ghost" data-ty="${z}" aria-pressed="${z===z0}">${ztHTML(z)}<small>${({EF:ALT("Endurance","Endurance"),SV1:ALT("Tempo","Tempo"),SV2:ALT("Seuil","Threshold"),VO2:"VO2max",AC:ALT("Allure course","Race pace")})[z]}</small></button>`).join("")}</div><div class="adl edsug" id="edSug" style="--c:${COLORS[s.k]}"></div></div>`;
+  let h=(s.fresh?adHead(d,s.day,s.k):"")+`<div class="edh" style="--c:${COLORS[s.k]}"><span class="spb">${SPN[s.k]}</span><b>${s.code}</b><span class="edn">${esc(s.item.n)}</span></div>${s.draft?`<p class="edrep">${ALT("Remplace ","Replaces ")}${s.draft.code} · ${esc(s.draft.item.n)}. ${ALT("Touche « Appliquer » pour valider.","Tap “Apply” to confirm.")}</p>`:""}`;
+  const TPL=s.fresh?custTpls().map((t,i)=>[t,i]).filter(([t])=>t.k===s.k):[],canTy=(s.vkey||s.man||s.fresh)&&!s.cust&&!s.brick&&!/^(C|V)B[eq]$/.test(s.code)&&s.k!=="renfo",z0=canTy?zoneTag(s,c,F):null;
+  if(canTy)h+=`<div class="edty"><div class="edty-h">${ALT("Type de séance","Session type")}</div><div class="edty-c" id="edTy">${["EF","SV1","SV2","VO2","AC"].map(z=>`<button type="button" class="ghost" data-ty="${z}" aria-pressed="${z===z0}">${ztHTML(z)}<small>${({EF:ALT("Endurance","Endurance"),SV1:ALT("Tempo","Tempo"),SV2:ALT("Seuil","Threshold"),VO2:"VO2max",AC:ALT("Allure course","Race pace")})[z]}</small></button>`).join("")}</div>${s.fresh?`<div class="edcu"><button type="button" class="ghost" data-cu="new">✏️ ${ALT("Séance sur mesure","Custom session")}</button>${TPL.map(([t,i])=>`<span><button type="button" class="ghost" data-cu="${i}">★ ${esc(t.name)}</button><button type="button" class="ghost edcx" data-cx="${i}" aria-label="${ALT("Supprimer ce modèle","Delete this template")}">✕</button></span>`).join("")}</div>`:""}<div class="edsug" id="edSug" style="--c:${COLORS[s.k]}"></div></div>`;
   h+=`<div class="edstick">${base?`<div class="edprev" id="edPrev"></div>`:""}<div class="edtot" id="edSum"></div>${base?`<div class="edq" id="edQ"><span>${ALT("Durée","Duration")}</span>${[-30,-15,15,30,60].map(v=>`<button type="button" class="ghost" data-q="${v}">${v>0?"+":"−"}${Math.abs(v)<60?Math.abs(v)+" min":"1 h"}</button>`).join("")}</div><p class="hint" id="edTgtH"></p>`:""}</div>`;
   if(!base)h+=`<p class="hint">${ALT("Cette séance n'a pas de paramètres réglables.","This session has no adjustable settings.")}</p>`;
   /* reprise des anciens réglages (par bloc) vers l'indexation par section */
@@ -4094,22 +4097,27 @@ function dlgEdit(d,s){
     h+=`<div class="edbk"><div class="edbt">${ALT("Rythme des efforts","Effort intensity")} (${unit})</div>
      <input type="hidden" id="edP" value="${cp}"><div class="seg" id="edSeg">${P.map(p=>`<button type="button" data-p="${p[0]}" aria-pressed="${p[0]===cp}">${p[1]}</button>`).join("")}</div></div>`}
   if(base&&!blocks.length&&!s.item.fixed)h+=`<div class="edbk" hidden><div class="edrow"><span>${ALT("Durée","Duration")}</span><span class="nmw">${hmCtl("edMin",s.min,15,360)}</span></div></div>`;
-  const WK=(window.__all||[]).find(R=>R.P.date===d),dayS=(WK&&WK.week[s.day])||[],fbOn=!!((wo.fb||{})[s.day]),fbOk=(s.k==="bike"||(s.k==="swim"&&SPORT==="tri")||(s.k==="run"&&SPORT==="dua"&&!s.brick))&&(SPORT==="tri"||SPORT==="dua")&&!s.fc&&dayS.find(x=>x.k===s.k&&!x.fc&&!x.brick)===s,note0=(NOTE[d]||{})[s._sig]||"";let ht1=!!s.isHT;
+  const WK=(window.__all||[]).find(R=>R.P.date===d),dayS=(WK&&WK.week[s.day])||[],fbOn=!!((wo.fb||{})[s.day]),fbOk=(s.k==="bike"||(s.k==="swim"&&SPORT==="tri")||(s.k==="run"&&SPORT==="dua"&&!s.brick))&&(SPORT==="tri"||SPORT==="dua")&&!s.fc&&dayS.find(x=>x.k===s.k&&!x.fc&&!x.brick)===s,note0=(NOTE[d]||{})[s._sig]||s.nt||"";let ht1=!!s.isHT;
   if(s.k==="bike")h+=`<div class="edbk"><div class="edrow"><span>${ALT("Lieu","Where")}</span><div class="seg" id="edHt"><button type="button" data-v="1" aria-pressed="${ht1}">Home trainer</button><button type="button" data-v="0" aria-pressed="${!ht1}">${ALT("Extérieur","Outdoor")}</button></div></div></div>`;
   h+=`<div class="edbk"><div class="edrow"><span>Note</span><input type="text" id="edNote" maxlength="240" value="${esc(note0)}" placeholder="${ALT("ex. genou sensible","e.g. sore knee")}"></div></div>`;
-  h+=`<div class="edlinks">${!canTy&&s.vkey?`<button type="button" class="ghost" id="edSwap">${ALT("Changer de séance","Another session")}</button>`:""}${fbOk?`<button type="button" class="ghost" id="edFb">${fbOn?ALT("Retirer l'enchaînement","Remove the brick"):ALT("Enchaîner avec une autre discipline","Chain with another sport")}</button>`:""}${cur.adj||cur.min||cur.code&&!s.man?`<button type="button" class="ghost" id="edReset">${ALT("Rétablir la séance d'origine","Back to the original session")}</button>`:""}</div><div class="dl-btns edfoot"><button type="button" class="ghost" data-dclose>${ALT("Annuler","Cancel")}</button><button type="button" id="edOk">${ALT("Appliquer","Apply")}</button></div>`;
+  h+=`<div class="edlinks">${!canTy&&s.vkey?`<button type="button" class="ghost" id="edSwap">${ALT("Changer de séance","Another session")}</button>`:""}${fbOk?`<button type="button" class="ghost" id="edFb">${fbOn?ALT("Retirer l'enchaînement","Remove the brick"):ALT("Enchaîner avec une autre discipline","Chain with another sport")}</button>`:""}${cur.adj||cur.min||cur.code&&!s.man?`<button type="button" class="ghost" id="edReset">${ALT("Rétablir la séance d'origine","Back to the original session")}</button>`:""}</div><div class="dl-btns edfoot"><button type="button" class="ghost" data-dclose>${ALT("Annuler","Cancel")}</button><button type="button" id="edOk">${s.fresh?ALT("Ajouter","Add"):ALT("Appliquer","Apply")}</button></div>`;
   dlgOpen(h);
   if(canTy){const nat=q=>{const m=/^([A-Z]+)(\d+)/.exec(q)||[0,q,0];return [m[1],+m[2]]};
-    const pool=Object.keys(CAT).filter(q=>CAT[q].s===s.k&&IV[q]&&q!==s.code&&!/^(C|V)B[eq]$/.test(q)&&!/^T[A-Z]/.test(q)&&(SPORT==="trail"||!/^T\d/.test(q))&&!CAT[q].ow).sort((a,b)=>{const x=nat(a),y=nat(b);return x[0]<y[0]?-1:x[0]>y[0]?1:x[1]-y[1]});
+    const pool=Object.keys(CAT).filter(q=>CAT[q].s===s.k&&IV[q]&&!/^(C|V)B[eq]$/.test(q)&&(s.fresh||q===s.code||!/^T[A-Z]/.test(q)&&(SPORT==="trail"||!/^T\d/.test(q))&&!CAT[q].ow)).sort((a,b)=>{const x=nat(a),y=nat(b);return x[0]<y[0]?-1:x[0]>y[0]?1:x[1]-y[1]});
     const TG={};pool.forEach(q=>{try{TG[q]=zoneTag({k:s.k,code:q,min:CAT[q].fixed||s.min,item:CAT[q],isHT:s.isHT,day:s.day},c,F)}catch(e){}});
-    const show=z=>{$("edTy").querySelectorAll("button").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.ty===z)));const L=pool.filter(q=>TG[q]===z);
-      $("edSug").innerHTML=(z===z0?`<div class="adg">${ALT("Autres séances ","Other ")+z+ALT(" pour la remplacer"," sessions to swap in")}</div>`:`<div class="adg">${ALT("Passer en ","Switch to ")+z}</div>`)+(L.length?L.slice(0,40).map(q=>`<button type="button" class="adi" data-sw="${q}"><b>${q}</b><span>${CAT[q].n}</span><em class="adm">${hm(CAT[q].fixed||s.min)}</em></button>`).join(""):`<p class="hint" style="padding:8px 10px;margin:0">${ALT("Aucune séance de ce type pour ce sport.","No session of this type for this sport.")}</p>`)};
+    let more=!!(ui&&ui.more);const UI=m=>({more:m,sc:$("dlg").scrollTop}),spc=q=>/^T/.test(q)||!!CAT[q].ow,pic=q=>{try{const x={k:s.k,code:q,min:q===s.code?s.min:CAT[q].fixed||s.min,min0:q===s.code?s.min0:undefined,item:CAT[q],isHT:s.isHT,day:s.day,adj:null};return chartSVG(parseSteps(ivText(x,c),s.k,c,F),s.k)}catch(e){return ""}},
+      it1=q=>`<button type="button" class="scd" data-sw="${q}" aria-pressed="${q===s.code}"><span class="scd-c">${pic(q)}</span><b>${CAT[q].n}</b><small>${q}<em>${hm(q===s.code?s.min:CAT[q].fixed||s.min)}</em></small></button>`;
+    /* six cartes d'abord (la séance choisie toujours visible), le reste à la demande */
+    let zv=z0||"EF";const show=z=>{zv=z;$("edTy").querySelectorAll("button").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.ty===z)));const L=pool.filter(q=>TG[q]===z&&!spc(q)),X=pool.filter(q=>spc(q)&&(s.fresh||q===s.code));
+      let V=more?L:L.slice(0,6);if(!V.includes(s.code)&&L.includes(s.code))V=V.slice(0,5).concat(s.code);
+      $("edSug").innerHTML=(L.length?`<div class="scds">${V.map(it1).join("")}</div>`:`<p class="hint">${ALT("Aucune séance de ce type pour ce sport.","No session of this type for this sport.")}</p>`)+(L.length>6?`<button type="button" class="ghost scd-m" data-smore>${more?ALT("Voir moins","Show fewer"):ALT(`Voir les ${L.length} séances`,`Show all ${L.length} sessions`)}</button>`:"")
+       +(X.length?`<details class="scd-x"${X.includes(s.code)?" open":""}><summary>${ALT("Tests et séances spéciales","Tests and special sessions")}</summary><div class="scds">${X.map(it1).join("")}</div></details>`:"")};
     show(z0||"EF");
-    const o0=s.draft||s,pick=q=>{if(q===o0.code){dlgEdit(d,o0);return}const it=CAT[q];dlgEdit(d,{...s,code:q,item:it,q:!!it.q,min:it.fixed||o0.min,min0:undefined,adj:null,draft:o0})};
-    $("edTy").addEventListener("click",e=>{const b=e.target.closest("[data-ty]");if(!b)return;const z=b.dataset.ty;if(z===z0)return;if(s.draft&&z===zoneTag(o0,c,F)){dlgEdit(d,o0);return}
-      const L=pool.filter(q=>TG[q]===z).sort((x,y)=>Math.abs((CAT[x].fixed||o0.min)-o0.min)-Math.abs((CAT[y].fixed||o0.min)-o0.min));if(L.length)pick(L[0]);else show(z)});
-    $("edSug").addEventListener("click",e=>{const b=e.target.closest("[data-sw]");if(b)pick(b.dataset.sw)})}
-  try{const D=$("dlg");D.setAttribute("tabindex","-1");D.scrollTop=0;D.focus({preventScroll:true})}catch(e){}
+    const o0=s.draft||s,pick=q=>{if(s.fresh){const it=CAT[q],mv=$("edMin")?+$("edMin").value:0;dlgEdit(d,{...s,code:q,item:it,q:!!it.q,min:it.fixed||(mv||(CAT[s.code].fixed?(s.k==="bike"?60:45):s.min)),min0:undefined,isHT:ht1,nt:$("edNote").value},UI(more));return}if(q===s.code)return;if(q===o0.code){dlgEdit(d,o0,UI(more));return}const it=CAT[q];dlgEdit(d,{...s,code:q,item:it,q:!!it.q,min:it.fixed||o0.min,min0:undefined,adj:null,draft:o0},UI(more))};
+    $("edTy").addEventListener("click",e=>{const b=e.target.closest("[data-ty]");if(!b)return;const z=b.dataset.ty;if(z===zv)return;more=false;if(s.draft&&z===zoneTag(o0,c,F)){dlgEdit(d,o0,UI(false));return}
+      const L=pool.filter(q=>TG[q]===z&&!(s.fresh&&spc(q))).sort((x,y)=>Math.abs((CAT[x].fixed||o0.min)-o0.min)-Math.abs((CAT[y].fixed||o0.min)-o0.min));if(L.length)pick(L[0]);else show(z)});
+    $("edSug").addEventListener("click",e=>{if(e.target.closest("[data-smore]")){more=!more;show(zv);if(!more)$("edTy").scrollIntoView({block:"nearest"});return}const b=e.target.closest("[data-sw]");if(b)pick(b.dataset.sw)})}
+  try{const D=$("dlg");D.setAttribute("tabindex","-1");D.scrollTop=ui?ui.sc:0;D.focus({preventScroll:true})}catch(e){}
   let tgtSet=FIL0>0;
   const read=(noFill)=>{const a={};const rx={},sx={};
     secs.forEach((b,k)=>{const r=$("edR"+k);if(r){const n=Math.max(1,Math.min(40,+r.value||b.reps));if(n!==b.reps)rx[k]=n}
@@ -4133,6 +4141,9 @@ function dlgEdit(d,s){
     const pv=$("edPrev");if(pv){try{pv.innerHTML=chartSVG(ps,s.k)}catch(e){}}};
   $("dlg").oninput=e=>{if(e&&e.target&&(e.target.id==="edTgt"||e.target.closest&&e.target.closest(".hmc")))tgtSet=true;sum()};$("dlg").onchange=$("dlg").oninput;
   $("dlg").onclick=e=>{
+    if(s.fresh){const sp=e.target.closest("#adSp button");if(sp){if(sp.dataset.k!==s.k)adFresh(d,s.day,sp.dataset.k);return}
+      const cx=e.target.closest("[data-cx]");if(cx){const T=custTpls();T.splice(+cx.dataset.cx,1);custSaveTpls(T);dlgEdit(d,{...s,isHT:ht1,nt:$("edNote").value});return}
+      const cu=e.target.closest("[data-cu]");if(cu){if(cu.dataset.cu==="new"){dlgCustom(d,s.day,null,{k:s.k});return}const t=custTpls()[+cu.dataset.cu];if(t){const o={k:s.k,code:"Perso",cust:JSON.parse(JSON.stringify(t)),min:custMin(t,c)};if(s.k==="bike")o.ht=ht1;adPush(d,s.day,null,o)}return}}
     const sb=e.target.closest(".stp");if(sb){const el=$(sb.dataset.for);if(!el)return;const st=+sb.dataset.step;
       if(/^edS/.test(el.id)){const em=$(el.id.replace("edS","edM"));let tot=(+em.value||0)*60+(+el.value||0)+st;tot=Math.max(0,Math.min(600*60,tot));em.value=Math.floor(tot/60);el.value=tot%60}
       else el.value=Math.max(+el.min,Math.min(+el.max,(+el.value||0)+st));sum();return}
@@ -4142,7 +4153,7 @@ function dlgEdit(d,s){
       else{const r=$("dlg").querySelector('[id^="edR"]');if(r){r.value=Math.max(1,(+r.value||1)+(dq>0?1:-1))}}
       sum();return}
     const pb=e.target.closest("#edSeg button");if(pb){$("edP").value=pb.dataset.p;$("edSeg").querySelectorAll("button").forEach(x=>x.setAttribute("aria-pressed",String(x===pb)));sum()}};
-  sum();
+  sum();if(ui)$("dlg").scrollTop=ui.sc;
   if($("edSwap"))$("edSwap").onclick=()=>{dlgClose();dlgSwap(d,s.vkey,s.k,s.code)};
   if($("edHt"))$("edHt").onclick=e=>{const b=e.target.closest("button");if(!b)return;ht1=b.dataset.v==="1";$("edHt").querySelectorAll("button").forEach(x=>x.setAttribute("aria-pressed",String(x===b)))};
   if($("edFb"))$("edFb").onclick=()=>{dlgClose();if(fbOn){const f={...wo.fb};delete f[s.day];setWo(d,{fb:Object.keys(f).length?f:undefined});LASTAUTO="";render()}else dlgFb(d,s.day,s.k)};
@@ -4150,6 +4161,9 @@ function dlgEdit(d,s){
   const extras=()=>{let ch=false;if(s.k==="bike"&&ht1!==!!s.isHT){OV[s.day+":"+s.code]=ht1;ch=true}
     const nv=$("edNote").value.trim();if(nv!==note0&&s._sig){NOTE[d]=NOTE[d]||{};if(nv)NOTE[d][s._sig]=nv;else delete NOTE[d][s._sig];if(!Object.keys(NOTE[d]).length)delete NOTE[d];mvSave();ch=true}return ch};
   const saveMan=a=>{if(a)extras();const add=JSON.parse(JSON.stringify(wo.add||{})),e=(add[s.adi]||[])[s.mi];if(!e)return;if(a&&s.draft){keepSig(d,s);e.code=s.code;e.min=s.min}if(a&&$("edMin"))e.min=Math.max(10,Math.min(360,+$("edMin").value||s.min));if(a&&Object.keys(a).length)e.adj=a;else delete e.adj;setWo(d,{add});dlgClose();LASTAUTO="";render();gToast(a&&Object.keys(a).length?ALT("Séance modifiée","Session updated"):ALT("Séance rétablie","Session restored"))};
+  if(s.fresh){$("edOk").onclick=()=>{const a=read(),mn=$("edMin"),o={k:s.k,code:s.code,min:mn?Math.max(10,Math.min(360,+mn.value||s.min)):s.min},nv=$("edNote").value.trim();if(Object.keys(a).length)o.adj=a;if(s.k==="bike")o.ht=ht1;
+    if(nv){const n=dayS.filter(x=>x.k===s.k&&x.code===s.code).length+1;(NOTE[d]=NOTE[d]||{})[[s.day,s.k,s.code,n].join("|")]=nv;mvSave()}
+    adPush(d,s.day,null,o)};return}
   if(s.man){$("edOk").onclick=()=>saveMan(read());if($("edReset"))$("edReset").onclick=()=>saveMan(null);return}
   $("edOk").onclick=()=>{const a=read(),ex=extras(),has=Object.keys(a).length>0,mn=$("edMin"),m=mn?Math.max(15,Math.min(360,+mn.value||s.min)):s.min,ch=s.draft||has||m!==s.min;
     if(!ch&&!Object.keys(cur).length){dlgClose();if(ex){LASTAUTO="";render()}gToast(ex?ALT("Séance modifiée","Session updated"):ALT("Aucun changement","No change"));return}
