@@ -1057,6 +1057,13 @@ aside#drawer>details:not(.dup){border-top:1px solid var(--line);padding-top:12px
 .tgt-ht{margin:0!important;display:flex;align-items:center;justify-content:space-between;gap:12px}.tgt-ht>span{font-size:14px;font-weight:600;color:var(--muted)}.tgt-ht .seg button{min-height:42px;padding:6px 16px!important}.edq[hidden]{display:none!important}#edSugH:empty{display:none}
 @media(max-width:560px){.tgt-q button{font-size:13px!important}}
 .edsug[data-k="swim"] .scd b{-webkit-line-clamp:5}
+/* ===== détail d'une suggestion ===== */
+.scds{grid-auto-flow:row dense}.scd u{text-decoration:none;font-size:13px;font-weight:700;color:var(--volt)}
+.scd-d{grid-column:1/-1;background:var(--panel2);border:1.5px solid var(--volt);border-radius:16px;padding:6px 16px}
+.det{list-style:none;margin:0;padding:0}.det li{padding:11px 0;border-bottom:1px solid var(--line)}.det li:last-child{border-bottom:0}
+.det-h{display:flex;justify-content:space-between;gap:12px;font-size:15px;margin-bottom:5px}.det-h span{color:var(--muted);font-weight:600;white-space:nowrap}
+.det-l{display:flex;gap:10px;margin-top:5px;font-size:14px;line-height:1.45}.det-l em{font-style:normal;font-family:var(--display);font-weight:800;font-size:19px;line-height:1.1;color:var(--volt);flex:0 0 38px;white-space:nowrap}.det-l>div{display:flex;flex-direction:column;gap:3px;min-width:0}
+.det .sd{display:block;border:0!important;border-left:3px solid var(--z)!important;padding:0 0 0 9px!important;text-decoration:none!important;box-shadow:none!important;background:none!important}.det .rs{color:var(--muted)}.det p{margin:6px 0 0;font-size:13px;color:var(--muted)}
 </style>
 </head>
 <body>
@@ -4149,6 +4156,13 @@ function dlgOpen(html){$("dlg").oninput=$("dlg").onchange=$("dlg").onclick=null;
 function dlgClose(){$("dlgBg").hidden=true}
 $("dlgBg").addEventListener("click",e=>{if(e.target.id==="dlgBg"||e.target.closest("[data-dclose]"))dlgClose()});
 /* ---------- temps ou distance visés : chaque séance proposée est ajustée à la cible ---------- */
+/* détail lisible d'une séance : un titre par bloc, une ligne par consigne */
+function detHTML(secs,sp){const LB={Warmup:ALT("Échauffement","Warm-up"),Cooldown:ALT("Retour au calme","Cool-down"),"Main Set":ALT("Série principale","Main set")},G=[];
+  secs.forEach(b=>{if(!b.steps.length)return;const rest=!b.label&&b.reps===1&&b.steps.every(st=>st.rest);if(rest){if(G.length)G[G.length-1].p=b.steps.map(st=>stepTxt(st).replace(/<[^>]+>/g,"").replace(/ *(récup|rest)$/,"")).join(" + ");return}
+    const nm=LB[b.label]||tr(b.label)||ALT("Continu","Steady"),L=G[G.length-1];let g=L&&L.n===nm&&!L.p?L:null;if(!g){g={n:nm,l:[],t:0,d:0,p:""};G.push(g)}
+    b.steps.forEach(st=>{g.t+=(st.dur||0)*b.reps;g.d+=(st.dist||0)*b.reps});g.l.push(b)});
+  const ln=st=>`<span class="sd${st.rest?" rs":""}" style="--z:${ZC[st.z]}">${stepTxt(st).replace(/ à progressif /," progressif ")}</span>`;
+  return `<ol class="det">${G.map(g=>`<li><div class="det-h"><b>${esc(g.n)}</b><span>${sp==="swim"&&g.d>0?Math.round(g.d*1000).toLocaleString(LOC())+" m":hm(Math.max(1,Math.round(g.t/60)))}</span></div>${g.l.map(b=>`<div class="det-l">${b.reps>1?`<em>${b.reps} ×</em>`:""}<div>${b.steps.map(ln).join("")}</div></div>`).join("")}${g.p?`<p>${ALT("Pause ","Pause ")}${g.p}</p>`:""}</li>`).join("")}</ol>`}
 function fitMeas(x,c,F){const ps=parseSteps(ivText(x,c),x.k,c,F);let T=0,km=0;ps.forEach(b=>b.steps.forEach(st=>{const n=b.reps,d=st.dur>0?st.dur:0;T+=d*n;
     if(x.k==="bike")return;if(st.dist>0){km+=st.dist*n;return}if(x.k==="run")km+=d*n/(st.rest?c.efMid*1.1:c.S/st.ratio);else if(!st.rest)km+=d*n/(c.css/st.ratio*10)}));
   if(x.k==="bike")km=T/3600*(+$("vbike").value||30);return {t:T/60,km,ps}}
@@ -4226,12 +4240,12 @@ function dlgEdit(d,s,ui){
   if(canTy){const nat=q=>{const m=/^([A-Z]+)(\d+)/.exec(q)||[0,q,0];return [m[1],+m[2]]};
     const pool=Object.keys(CAT).filter(q=>CAT[q].s===s.k&&IV[q]&&!/^(C|V)B[eq]$/.test(q)&&(s.fresh||q===s.code||!/^T[A-Z]/.test(q)&&(SPORT==="trail"||!/^T\d/.test(q))&&!CAT[q].ow)).sort((a,b)=>{const x=nat(a),y=nat(b);return x[0]<y[0]?-1:x[0]>y[0]?1:x[1]-y[1]});
     const TG={};pool.forEach(q=>{try{TG[q]=zoneTag({k:s.k,code:q,min:CAT[q].fixed||s.min,item:CAT[q],isHT:s.isHT,day:s.day},c,F)}catch(e){}});
-    let more=!!(ui&&ui.more);const UI=m=>({more:m,sc:$("dlg").scrollTop,tg:tgU||s.fresh?tg:null}),spc=q=>/^T/.test(q)||!!CAT[q].ow,FC={},o0=s.draft||s,
+    let more=!!(ui&&ui.more),det=!!(ui&&ui.det);const UI=m=>({more:m,det,sc:$("dlg").scrollTop,tg:tgU||s.fresh?tg:null}),spc=q=>/^T/.test(q)||!!CAT[q].ow,FC={},o0=s.draft||s,
       oa=()=>{const e=s.draft?(s.man?((wo.add||{})[s.adi]||[])[s.mi]:(wo.sess||{})[s.vkey]):cur;return (e&&e.adj)||o0.adj||null},
       raw=q=>({k:s.k,code:q,min:CAT[q].fixed||(q===o0.code?o0.min:s.min),item:CAT[q],isHT:ht1,day:s.day,adj:null}),
       fit=q=>{if(FC[q])return FC[q];let f;try{f=tg&&!spc(q)?fitTo(raw(q),tg,c,F):{...fitMeas(raw(q),c,F),min:raw(q).min,adj:null,ok:true,gap:0}}catch(e){f={min:raw(q).min,adj:null,t:raw(q).min,km:0,ps:[],ok:false,gap:9}}return FC[q]=f},
       it1=q=>{const on=q===s.code,f=on?{...fitMeas({...s,adj:Object.keys(ad).length?ad:null},c,F),min:s.min,adj:Object.keys(ad).length?ad:null}:fit(q);let pc="",nm=CAT[q].n;if(s.k==="swim"&&!spc(q)&&!CAT[q].ow)try{nm=swimPlan(q,f.min,c).n.replace(/ · [\d.,]+ km$/,"")}catch(e){}try{pc=chartSVG(f.ps,s.k)}catch(e){}if(f.adj)nm=adjName({...raw(q),min:f.min,adj:f.adj},c);
-        return `<button type="button" class="scd" data-sw="${q}" aria-pressed="${on}"><span class="scd-c">${pc}</span><b>${nm}</b><small><span>${tg&&tg.m==="d"?hm(Math.round(f.t)):f.km>0?"≈ "+tgTxt("d",s.k==="bike"?Math.round(f.km):f.km):q}</span><em>${tg&&tg.m==="d"&&f.km>0?tgTxt("d",s.k==="bike"?Math.round(f.km):f.km):hm(Math.round(f.t))}</em></small></button>`};
+        return `<button type="button" class="scd" data-sw="${q}" aria-pressed="${on}"><span class="scd-c">${pc}</span><b>${nm}</b>${on?`<u>${det?ALT("Masquer le détail","Hide details"):ALT("Voir le détail","See details")}</u>`:""}<small><span>${tg&&tg.m==="d"?hm(Math.round(f.t)):f.km>0?"≈ "+tgTxt("d",s.k==="bike"?Math.round(f.km):f.km):q}</span><em>${tg&&tg.m==="d"&&f.km>0?tgTxt("d",s.k==="bike"?Math.round(f.km):f.km):hm(Math.round(f.t))}</em></small></button>${on&&det?`<div class="scd-d" id="scdD">${detHTML(f.ps,s.k)}</div>`:""}`};
     /* six cartes d'abord (la séance choisie toujours visible), le reste à la demande */
     let zv=z0||"EF";const show=z=>{zv=z;$("edTy").querySelectorAll("button").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.ty===z)));let L=pool.filter(q=>TG[q]===z&&!spc(q));const ok=L.filter(q=>fit(q).ok||q===s.code),near=!ok.some(q=>q!==s.code);if(!near)L=ok;L=L.map((q,i)=>[q,fit(q).gap,i+swOrd(q)]).sort((a,b)=>Math.round(a[1]*20)-Math.round(b[1]*20)||a[2]-b[2]).map(x=>x[0]);$("edSugH").textContent=!L.length||!tg?"":near?ALT("Rien ne tient dans cette cible, voici les plus proches","Nothing fits this target, here are the closest"):ALT("Séances pour ","Sessions for ")+tgTxt(tg.m,tg.v);const X=pool.filter(q=>spc(q)&&(s.fresh||q===s.code));
       let V=more?L:L.slice(0,6);if(!V.includes(s.code)&&L.includes(s.code))V=V.slice(0,5).concat(s.code);
@@ -4250,7 +4264,12 @@ function dlgEdit(d,s,ui){
       const I=$("tgV"),val=()=>{const v=tgParse(tg.m,I.value);if(v==null||tgTxt(tg.m,v)===tgTxt(tg.m,tg.v)){I.value=tgTxt(tg.m,tg.v);return}setTg({m:tg.m,v})};I.onfocus=()=>I.select();I.onchange=e=>{e.stopPropagation();val()};I.oninput=e=>e.stopPropagation();I.onkeydown=e=>{if(e.key==="Enter"){e.preventDefault();I.blur()}}}
     $("edTy").addEventListener("click",e=>{const b=e.target.closest("[data-ty]");if(!b)return;const z=b.dataset.ty;if(z===zv)return;more=false;if(s.draft&&!tgU&&z===zoneTag(o0,c,F)){dlgEdit(d,o0,UI(false));return}
       const L=pool.filter(q=>TG[q]===z&&!spc(q)).map((q,i)=>[q,fit(q),i+swOrd(q)]).sort((a,b)=>(b[1].ok-a[1].ok)||Math.round(a[1].gap*20)-Math.round(b[1].gap*20)||a[2]-b[2]);if(L.length)pick(L[0][0]);else show(z)});
-    $("edSug").addEventListener("click",e=>{if(e.target.closest("[data-smore]")){more=!more;show(zv);if(!more)$("edTy").scrollIntoView({block:"nearest"});return}const b=e.target.closest("[data-sw]");if(b)pick(b.dataset.sw)})}
+    $("edSug").addEventListener("click",e=>{if(e.target.closest("[data-smore]")){more=!more;show(zv);if(!more)$("edTy").scrollIntoView({block:"nearest"});return}const b=e.target.closest("[data-sw]");if(!b)return;const D=$("dlg"),y=b.getBoundingClientRect().top,q=b.dataset.sw;
+      if(q===s.code){det=!det;show(zv)}else{det=true;pick(q)}
+      /* la carte touchée reste sous le doigt, puis le détail entre dans l'écran */
+      const n=D.querySelector('#edSug [data-sw="'+q+'"]');if(!n)return;if(n.closest("details"))n.closest("details").open=true;D.scrollTop+=n.getBoundingClientRect().top-y;
+      const p=$("scdD"),ft=D.querySelector(".edfoot");if(p&&ft){const over=p.getBoundingClientRect().bottom+12-ft.getBoundingClientRect().top,room=n.getBoundingClientRect().top-D.getBoundingClientRect().top-12;if(over>0&&room>0)D.scrollBy({top:Math.min(over,room),behavior:"smooth"})}
+      const nn=D.querySelector('#edSug [data-sw="'+q+'"]');if(nn)nn.focus({preventScroll:true})})}
   try{const D=$("dlg");D.setAttribute("tabindex","-1");D.scrollTop=ui?ui.sc:0;D.focus({preventScroll:true})}catch(e){}
   let tgtSet=FIL0>0;
   const read=(noFill)=>{const a={};const rx={},sx={};
@@ -4272,7 +4291,7 @@ function dlgEdit(d,s,ui){
       if(h_)h_.textContent=!tgtSet?"":g-T0>=60?ALT("+ ","+ ")+hm(Math.round((g-T0)/60))+ALT(" d'endurance Z2 ajoutés avant le retour au calme."," of Z2 endurance added before the cool-down."):g<T0-30?ALT("Les blocs font déjà ","The blocks already take ")+hm(Math.round(T0/60))+ALT(" : réduis-les pour descendre plus bas.",": shorten them to go lower."):""}
     ps.forEach(x=>x.steps.forEach(st=>{const dd=Math.max(st.dur,1)*x.reps;if(st.dur>0)T+=st.dur*x.reps;const IF=st.rest?0.5:(st.ramp?(st.ratio+st.ratio2)/2:st.ratio);load+=dd/3600*IF*IF*100}));
     const KM=T>0?fitMeas({...s,min:mn?Math.max(15,Math.min(360,+mn.value||s.min)):s.min,min0:mn&&+mn.value===s.min?s.min0:undefined,adj:a},c,F).km:0;$("edSum").innerHTML=T>0?`<b>${hm(Math.round(T/60))}</b>${KM>0?" · ≈ "+tgTxt("d",s.k==="bike"?Math.round(KM):KM):""} · ≈ ${Math.round(load)} TSS`:"";
-    const pv=$("edPrev");if(pv){try{pv.innerHTML=chartSVG(ps,s.k)}catch(e){}}};
+    const dt=$("scdD");if(dt)dt.innerHTML=detHTML(ps,s.k);const pv=$("edPrev");if(pv){try{pv.innerHTML=chartSVG(ps,s.k)}catch(e){}}};
   $("dlg").oninput=e=>{if(e&&e.target&&(e.target.id==="edTgt"||e.target.closest&&e.target.closest(".hmc")))tgtSet=true;sum()};$("dlg").onchange=$("dlg").oninput;
   $("dlg").onclick=e=>{
     {const sp=e.target.closest("#adSp button");if(sp){if(sp.dataset.k!==s.k)adFresh(d,s.day,sp.dataset.k,rp,tgU&&tg&&tg.m==="t"?tg:null);return}}
